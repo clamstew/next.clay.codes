@@ -16,6 +16,10 @@ import {
   persistTheme,
   type Theme,
 } from "~/shared/utils/theme";
+import {
+  bindCommandPromptKeyboardGuards,
+  scrollCommandPromptIntoView,
+} from "~/shared/utils/command-prompt-scroll";
 import { useTranslation } from "react-i18next";
 import {
   getLocaleMeta,
@@ -39,19 +43,6 @@ const getNextHistoryIndex = (
   return historyIndex < commandHistory.length - 1
     ? historyIndex + 1
     : historyIndex;
-};
-
-const scrollToCommandPrompt = (
-  commandPromptRef: React.RefObject<HTMLInputElement>,
-  delay?: number,
-  behavior?: ScrollOptions["behavior"]
-) => {
-  setTimeout(() => {
-    commandPromptRef.current?.scrollIntoView({
-      behavior: behavior || "smooth",
-      block: "nearest",
-    });
-  }, delay || 100);
 };
 
 function useCliState() {
@@ -334,7 +325,10 @@ function useCliState() {
       setCommand("");
       setHistoryIndex(-1);
       updateCommandPromptValue(commandPromptRef, "");
-      scrollToCommandPrompt(commandPromptRef);
+      scrollCommandPromptIntoView(commandPromptRef.current, {
+        force: true,
+        delay: 100,
+      });
     },
     [
       commandHistory,
@@ -355,6 +349,11 @@ function useCliState() {
   );
 
   useEffect(() => {
+    // Effect runs after paint — the prompt input ref is populated by then.
+    return bindCommandPromptKeyboardGuards(commandPromptRef.current);
+  }, []);
+
+  useEffect(() => {
     const onFullscreenChange = () => {
       if (!document.fullscreenElement && isFullscreen && !isFullscreenTerminal) {
         setIsFullscreen(false);
@@ -370,6 +369,7 @@ function useCliState() {
     const focusPrompt = () => {
       if (isMinimized) setMinimizedUi(false);
       commandPromptRef.current?.focus({ preventScroll: true });
+      scrollCommandPromptIntoView(commandPromptRef.current, { force: true });
     };
 
     const globalKeyDown = (event: KeyboardEvent) => {
@@ -515,6 +515,7 @@ function useCliState() {
     setCommandOutput("");
     updateCommandPromptValue(commandPromptRef, "");
     commandPromptRef.current?.focus({ preventScroll: true });
+    scrollCommandPromptIntoView(commandPromptRef.current, { force: true });
   };
 
   const matchingCommandTyped = detectMatchingCommandFound(
@@ -526,6 +527,7 @@ function useCliState() {
     setCommand(value);
     updateCommandPromptValue(commandPromptRef, value);
     commandPromptRef.current?.focus({ preventScroll: true });
+    scrollCommandPromptIntoView(commandPromptRef.current, { force: true });
   };
 
   const visibleCommandHistory = commandHistory.slice(clearedHistoryCount);
