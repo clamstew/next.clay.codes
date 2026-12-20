@@ -1,13 +1,33 @@
 import { useEffect } from "react";
 import { useNavigate } from "@remix-run/react";
 import type { MetaFunction } from "@netlify/remix-runtime";
+import { json } from "@netlify/remix-runtime";
+import { useTranslation } from "react-i18next";
+import { detectLocale, localeResponseHeaders } from "~/i18n/detect";
+import { getFixedT } from "~/i18n/instance";
 
-export const meta: MetaFunction = () => {
+export async function loader({ request }: { request: Request }) {
+  const locale = detectLocale(request);
+  const t = getFixedT(locale);
+
+  return json(
+    {
+      locale,
+      title: t("meta.blankTitle"),
+      description: t("meta.blankDescription"),
+    },
+    {
+      headers: localeResponseHeaders(locale, request),
+    }
+  );
+}
+
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
   return [
-    { title: "clay.codes / about:blank" },
+    { title: data?.title ?? "clay.codes / about:blank" },
     {
       name: "description",
-      content: "If about:blank had a darkmode.",
+      content: data?.description ?? "If about:blank had a darkmode.",
     },
     { name: "robots", content: "noindex" },
   ];
@@ -15,6 +35,7 @@ export const meta: MetaFunction = () => {
 
 export default function BlankPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -42,10 +63,10 @@ export default function BlankPage() {
       }}
       role="button"
       tabIndex={0}
-      aria-label="Exit blank mode — click or press Escape to return"
+      aria-label={t("a11y.exitBlank")}
     >
       <span className="absolute right-4 bottom-3 text-[#3a3a3a] font-mono text-xs hover:text-[#5a5a5a]">
-        /blank · click or press Esc to return
+        {t("blank.hint")}
       </span>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import type { Command, CommandHistoryItem } from "~/types";
 import { SpecialCommandOutputTokens } from "~/types";
 import { CommandList } from "~/sections/Terminal/components/CommandList";
@@ -6,6 +7,7 @@ import { HelpList } from "~/sections/Terminal/components/HelpList";
 import { CommandSuggestions } from "./CommandSuggestions";
 import { allCommands } from "~/components/constants";
 import { terminalCommands } from "~/db/commands/terminal-commands";
+import { useCommandTranslation } from "~/shared/utils/hooks/use-command-translation";
 
 interface TerminalWindowProps {
   commandPromptRef: RefObject<HTMLInputElement>;
@@ -28,6 +30,8 @@ interface TerminalWindowProps {
 }
 
 function HistoryOutput({ item }: { item: CommandHistoryItem }) {
+  const { t } = useTranslation();
+
   if (item.error) {
     return <div className="tline terr">{item.error}</div>;
   }
@@ -40,11 +44,12 @@ function HistoryOutput({ item }: { item: CommandHistoryItem }) {
     return null;
   }
 
-  if (item.output.startsWith("Opening site: ")) {
-    const url = item.output.replace("Opening site: ", "");
+  const openingPrefix = "Opening site: ";
+  if (item.output.startsWith(openingPrefix)) {
+    const url = item.output.slice(openingPrefix.length);
     return (
       <div className="tline tout">
-        Opening site:{" "}
+        {t("terminal.openingSite")}{" "}
         <a
           className="tlink"
           href={url}
@@ -83,13 +88,16 @@ export function TerminalWindow({
   onRestore,
   onToggleFullscreen,
 }: TerminalWindowProps) {
+  const { t } = useTranslation();
+  const { translateCommands } = useCommandTranslation();
+
   const modeLabel = isTerminalMode
-    ? "terminal"
+    ? t("terminal.mode.terminal")
     : isFullscreen
-      ? "fullscreen"
+      ? t("terminal.mode.fullscreen")
       : isMinimized
-        ? "minimized"
-        : "home";
+        ? t("terminal.mode.minimized")
+        : t("terminal.mode.home");
 
   const showFullList = isFullscreen || isTerminalMode;
   const showCommandList =
@@ -97,11 +105,22 @@ export function TerminalWindow({
   const showHelpList =
     commandOutput === SpecialCommandOutputTokens.ShowHelpList;
 
+  const translatedMatches = translateCommands(matchingCommands);
+  const translatedAll = translateCommands(
+    allCommands.filter((cmd) => cmd.status !== "unlisted")
+  );
+  const translatedHelp = Object.fromEntries(
+    Object.entries(terminalCommands).map(([key, cmd]) => [
+      key,
+      translateCommands([cmd])[0],
+    ])
+  );
+
   return (
     <section
       className="terminal"
       data-terminal
-      aria-label="Terminal"
+      aria-label={t("a11y.terminal")}
       onClick={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest("a,button,input")) return;
@@ -118,8 +137,8 @@ export function TerminalWindow({
           <button
             type="button"
             className="min"
-            aria-label="Minimize terminal"
-            title="minimize"
+            aria-label={t("a11y.minimizeTerminal")}
+            title={t("terminal.minimizeBtn")}
             aria-pressed={isMinimized}
             onClick={onMinimize}
           />
@@ -127,24 +146,24 @@ export function TerminalWindow({
           <button
             type="button"
             className="fs"
-            aria-label="Toggle fullscreen terminal"
-            title="fullscreen"
+            aria-label={t("a11y.toggleFullscreen")}
+            title={t("terminal.fullscreenBtn")}
             aria-pressed={isFullscreen || isTerminalMode}
             onClick={onToggleFullscreen}
           />
         </div>
         <div className="tt">
-          terminal{" "}
+          {t("terminal.title")}{" "}
           <span>
             · / · <span>{modeLabel}</span>
           </span>
         </div>
         <div className="acts">
           <button type="button" className="btn" onClick={onMinimize}>
-            — <span className="full-label">minimize</span>
+            — <span className="full-label">{t("terminal.minimizeBtn")}</span>
           </button>
           <button type="button" className="btn" onClick={onToggleFullscreen}>
-            ⛶ <span className="full-label">full</span>
+            ⛶ <span className="full-label">{t("terminal.fullscreenBtn")}</span>
           </button>
         </div>
       </div>
@@ -164,11 +183,11 @@ export function TerminalWindow({
           ))}
 
           {showCommandList && (
-            <CommandList commands={allCommands} onCommandClick={fillCommand} />
+            <CommandList commands={translatedAll} onCommandClick={fillCommand} />
           )}
           {showHelpList && (
             <HelpList
-              commands={terminalCommands}
+              commands={translatedHelp}
               onCommandClick={fillCommand}
             />
           )}
@@ -184,8 +203,8 @@ export function TerminalWindow({
             type="text"
             value={command}
             onChange={(e) => setCommand(e.target.value)}
-            placeholder="run a command ..."
-            aria-label="Command prompt"
+            placeholder={t("terminal.placeholder")}
+            aria-label={t("a11y.commandPrompt")}
             spellCheck={false}
             autoComplete="off"
             autoCorrect="off"
@@ -198,11 +217,11 @@ export function TerminalWindow({
         </label>
 
         {!command.trim() && !showFullList && !showCommandList && !showHelpList && (
-          <p className="term-hint">Try: help, compgen, github, notes</p>
+          <p className="term-hint">{t("terminal.hint")}</p>
         )}
 
         <CommandSuggestions
-          matchingCommands={matchingCommands}
+          matchingCommands={translatedMatches}
           command={command}
           tryAgain={tryAgain}
           onFill={fillCommand}

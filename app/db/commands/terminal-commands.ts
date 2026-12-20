@@ -91,6 +91,15 @@ export const terminalCommands: Record<string, Command> = {
     type: "terminal",
     status: "active",
   },
+  lang: {
+    command: "lang",
+    title: "Language",
+    description: "Show or switch UI language (lang fr, lang de, …)",
+    emoji: "🌐",
+    tags: ["terminal", "language", "i18n"],
+    type: "terminal",
+    status: "active",
+  },
   "rm -rf": {
     command: "rm -rf",
     title: "Delete Everything",

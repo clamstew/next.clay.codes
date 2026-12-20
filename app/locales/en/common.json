@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "title": "Clay Stewart · clay.codes",
+    "description": "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️",
+    "blankTitle": "clay.codes / about:blank",
+    "blankDescription": "If about:blank had a darkmode.",
+    "notFoundTitle": "404 · clay.codes",
+    "errorTitle": "Error · clay.codes"
+  },
+  "a11y": {
+    "skipToPrompt": "Skip to command prompt",
+    "siteControls": "Site controls",
+    "language": "Language",
+    "shortcutCards": "Shortcut cards",
+    "terminalCommands": "Terminal command shortcuts",
+    "terminal": "Terminal",
+    "minimizeTerminal": "Minimize terminal",
+    "toggleFullscreen": "Toggle fullscreen terminal",
+    "commandPrompt": "Command prompt",
+    "restoreTerminal": "Restore terminal",
+    "exitBlank": "Exit blank mode — click or press Escape to return",
+    "rmrfOverlay": "Joke command overlay",
+    "toggleTheme": "Toggle theme"
+  },
+  "topBar": {
+    "themeLight": "light",
+    "themeDark": "dark",
+    "blank": "/blank",
+    "blankTitle": "/blank — If about:blank had a darkmode."
+  },
+  "home": {
+    "eyebrow": "clay.codes · personal homepage",
+    "heading": "Hi, I'm <em>Clay</em>.",
+    "bio": "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️",
+    "shortcutsHeading": "Shortcuts",
+    "shortcutsHint": "type a name, or pick a card",
+    "terminalHeading": "Terminal commands",
+    "terminalHint": "fills the prompt"
+  },
+  "footer": {
+    "focusHint": "<kbd>/</kbd> focuses the prompt · <kbd>Esc</kbd> resets",
+    "siteCode": "site code"
+  },
+  "pill": {
+    "restore": "terminal · restore"
+  },
+  "terminal": {
+    "title": "terminal",
+    "mode": {
+      "terminal": "terminal",
+      "fullscreen": "fullscreen",
+      "minimized": "minimized",
+      "home": "home"
+    },
+    "minimize": "Minimized mode activated.",
+    "minimizeBtn": "minimize",
+    "fullscreen": "Fullscreen mode activated.",
+    "fullscreenBtn": "full",
+    "postFullscreenActivated": "Terminal mode activated. Press ESC to exit full screen. <br /><br />Type 'exit' to exit terminal mode, but stay fullscreen. <br /><br />'clear' is a nice abort command.",
+    "commandNotFound": "bash: command not found: {{command}}",
+    "placeholder": "run a command ...",
+    "hint": "Try: help, compgen, github, notes",
+    "openingSite": "Opening site:",
+    "exitedTerminal": "Exited terminal mode.",
+    "exitedFullscreen": "Exited fullscreen.",
+    "nothingToExit": "Nothing to exit. Type 'help' for commands.",
+    "themeSwitched": "Theme: {{theme}}",
+    "blankMessage": "If about:blank had a darkmode."
+  },
+  "suggestions": {
+    "matching": "Matching commands:",
+    "toTry": "Commands to try:",
+    "none": "No matching commands.",
+    "tryAgain": "Try again.",
+    "pressEnter": "Press",
+    "enter": "Enter",
+    "or": "or"
+  },
+  "lists": {
+    "available": "Available commands:",
+    "availableWithDescriptions": "Available commands and their descriptions:"
+  },
+  "rmrf": {
+    "oops": "💥 Oops! 🤐",
+    "recoverBefore": "Press",
+    "recoverOr": "or",
+    "restore": "restore",
+    "recoverAfter": "to recover"
+  },
+  "blank": {
+    "hint": "/blank · click or press Esc to return"
+  },
+  "error": {
+    "brand": "clay.codes",
+    "notFoundHeading": "404",
+    "oopsHeading": "Oops",
+    "notFoundBody": "That path isn't a command yet. Try the homepage prompt instead.",
+    "genericBody": "Something went wrong loading this page.",
+    "backHome": "← back home"
+  },
+  "lang": {
+    "listHeader": "Supported languages:",
+    "current": "Current: {{code}} — {{nativeName}}",
+    "switched": "Language set to {{code}} ({{nativeName}}).",
+    "unknown": "Unknown language: {{code}}. Try: lang en|fr|it|de|es|pt",
+    "usage": "Usage: lang [en|fr|it|de|es|pt]",
+    "line": "{{code}} — {{nativeName}}"
+  },
+  "commands": {
+    "history": {
+      "title": "Command History",
+      "description": "Show previously executed commands"
+    },
+    "fullscreen": {
+      "title": "Fullscreen Mode",
+      "description": "Enter fullscreen mode"
+    },
+    "minimize": {
+      "title": "Minimize",
+      "description": "Collapse the terminal to a restore pill"
+    },
+    "terminal": {
+      "title": "Terminal Mode",
+      "description": "Enter terminal mode with fullscreen"
+    },
+    "clear": {
+      "title": "Clear Screen",
+      "description": "Clear the terminal screen"
+    },
+    "exit": {
+      "title": "Exit",
+      "description": "Exit terminal or fullscreen mode"
+    },
+    "compgen": {
+      "title": "List Commands",
+      "description": "Show all available commands"
+    },
+    "help": {
+      "title": "Help",
+      "description": "Show help information for commands"
+    },
+    "theme": {
+      "title": "Toggle Theme",
+      "description": "Switch between light paper and dark espresso"
+    },
+    "blank": {
+      "title": "Blank Mode",
+      "description": "If about:blank had a darkmode"
+    },
+    "lang": {
+      "title": "Language",
+      "description": "Show or switch UI language (lang fr, lang de, …)"
+    },
+    "rm -rf": {
+      "title": "Delete Everything",
+      "description": "Delete everything in the current directory"
+    },
+    "github": {
+      "title": "GitHub Profile",
+      "description": "View my open source contributions and projects"
+    },
+    "hire me": {
+      "title": "LinkedIn Profile",
+      "description": "View my professional experience and contact info"
+    },
+    "x": {
+      "title": "X/Twitter Profile",
+      "description": "Follow me on X (formerly Twitter)"
+    },
+    "bsky": {
+      "title": "Bluesky Profile",
+      "description": "Follow me on Bluesky"
+    },
+    "asdf": {
+      "title": "ASDF Version Manager",
+      "description": "Tool version manager. (I thought it would be a funny response to a common thing someone would mess around and type.)"
+    },
+    "site code": {
+      "title": "Website Source",
+      "description": "View the source code for this website"
+    },
+    "notes": {
+      "title": "Notes App",
+      "description": "My notes application"
+    },
+    "insulin": {
+      "title": "Insulin Calculator",
+      "description": "Calculate insulin needs based on food intake"
+    },
+    "shop": {
+      "title": "Online Shop",
+      "description": "My online store"
+    }
+  }
+}

@@ -133,8 +133,39 @@ a {
 .top nav {
   margin-left: auto;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.lang-select {
+  padding: 6px 8px;
+  min-width: 3.25rem;
+  cursor: pointer;
+}
+
+.lang-select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .btn {
@@ -227,8 +258,9 @@ a {
   font-size: 19px;
   line-height: 1.5;
   color: var(--ink-2);
-  max-width: 40ch;
+  max-width: 44ch;
   margin: 0 0 28px;
+  overflow-wrap: break-word;
 }
 
 .sec-h {
@@ -241,6 +273,13 @@ a {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sec-h > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cards {
@@ -860,10 +899,29 @@ body.is-terminal .tbar .tt span {
 @media (max-width: 600px) {
   .top {
     padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .top .mark span:not(.sq) {
+    font-size: 15px;
+  }
+
+  .top nav {
+    gap: 6px;
+  }
+
+  .top .btn {
+    padding: 6px 8px;
   }
 
   .top .btn .lbl {
     display: none;
+  }
+
+  .lang-select {
+    padding: 6px 6px;
+    min-width: 2.85rem;
+    font-size: 12px;
   }
 
   .desk {

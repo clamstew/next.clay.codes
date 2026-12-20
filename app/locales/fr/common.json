@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "title": "Clay Stewart · clay.codes",
+    "description": "Je construis lentement un ordinateur web sur moi et mes centres d'intérêt, je suppose. 🤷‍♂️",
+    "blankTitle": "clay.codes / about:blank",
+    "blankDescription": "Si about:blank avait un mode sombre.",
+    "notFoundTitle": "404 · clay.codes",
+    "errorTitle": "Erreur · clay.codes"
+  },
+  "a11y": {
+    "skipToPrompt": "Aller à l'invite de commande",
+    "siteControls": "Contrôles du site",
+    "language": "Langue",
+    "shortcutCards": "Cartes de raccourcis",
+    "terminalCommands": "Raccourcis des commandes du terminal",
+    "terminal": "Terminal",
+    "minimizeTerminal": "Réduire le terminal",
+    "toggleFullscreen": "Basculer le terminal en plein écran",
+    "commandPrompt": "Invite de commande",
+    "restoreTerminal": "Restaurer le terminal",
+    "exitBlank": "Quitter le mode blank — cliquer ou appuyer sur Échap pour revenir",
+    "rmrfOverlay": "Overlay de la blague de commande",
+    "toggleTheme": "Changer de thème"
+  },
+  "topBar": {
+    "themeLight": "clair",
+    "themeDark": "sombre",
+    "blank": "/blank",
+    "blankTitle": "/blank — Si about:blank avait un mode sombre."
+  },
+  "home": {
+    "eyebrow": "clay.codes · page personnelle",
+    "heading": "Salut, moi c'est <em>Clay</em>.",
+    "bio": "Je construis lentement un ordinateur web sur moi et mes centres d'intérêt, je suppose. 🤷‍♂️",
+    "shortcutsHeading": "Raccourcis",
+    "shortcutsHint": "tapez un nom, ou choisissez une carte",
+    "terminalHeading": "Commandes du terminal",
+    "terminalHint": "remplit l'invite"
+  },
+  "footer": {
+    "focusHint": "<kbd>/</kbd> donne le focus à l'invite · <kbd>Esc</kbd> réinitialise",
+    "siteCode": "code du site"
+  },
+  "pill": {
+    "restore": "terminal · restaurer"
+  },
+  "terminal": {
+    "title": "terminal",
+    "mode": {
+      "terminal": "terminal",
+      "fullscreen": "plein écran",
+      "minimized": "réduit",
+      "home": "accueil"
+    },
+    "minimize": "Mode réduit activé.",
+    "minimizeBtn": "réduire",
+    "fullscreen": "Mode plein écran activé.",
+    "fullscreenBtn": "plein",
+    "postFullscreenActivated": "Mode terminal activé. Appuyez sur ESC pour quitter le plein écran. <br /><br />Tapez 'exit' pour quitter le mode terminal tout en restant en plein écran. <br /><br />'clear' est une bonne commande d'abandon.",
+    "commandNotFound": "bash: commande introuvable: {{command}}",
+    "placeholder": "lancer une commande ...",
+    "hint": "Essayez : help, compgen, github, notes",
+    "openingSite": "Ouverture du site:",
+    "exitedTerminal": "Mode terminal quitté.",
+    "exitedFullscreen": "Plein écran quitté.",
+    "nothingToExit": "Rien à quitter. Tapez 'help' pour les commandes.",
+    "themeSwitched": "Thème: {{theme}}",
+    "blankMessage": "Si about:blank avait un mode sombre."
+  },
+  "suggestions": {
+    "matching": "Commandes correspondantes:",
+    "toTry": "Commandes à essayer:",
+    "none": "Aucune commande correspondante.",
+    "tryAgain": "Réessayer.",
+    "pressEnter": "Appuyez sur",
+    "enter": "Entrée",
+    "or": "ou"
+  },
+  "lists": {
+    "available": "Commandes disponibles:",
+    "availableWithDescriptions": "Commandes disponibles et leurs descriptions:"
+  },
+  "rmrf": {
+    "oops": "💥 Oups! 🤐",
+    "recoverBefore": "Appuyez sur",
+    "recoverOr": "ou",
+    "restore": "restaurer",
+    "recoverAfter": "pour récupérer"
+  },
+  "blank": {
+    "hint": "/blank · cliquer ou Esc pour revenir"
+  },
+  "error": {
+    "brand": "clay.codes",
+    "notFoundHeading": "404",
+    "oopsHeading": "Oups",
+    "notFoundBody": "Ce chemin n'est pas encore une commande. Essayez l'invite de la page d'accueil.",
+    "genericBody": "Un problème est survenu lors du chargement de cette page.",
+    "backHome": "← retour à l'accueil"
+  },
+  "lang": {
+    "listHeader": "Langues prises en charge:",
+    "current": "Actuelle: {{code}} — {{nativeName}}",
+    "switched": "Langue définie sur {{code}} ({{nativeName}}).",
+    "unknown": "Langue inconnue: {{code}}. Essayez: lang en|fr|it|de|es|pt",
+    "usage": "Utilisation : lang [en|fr|it|de|es|pt]",
+    "line": "{{code}} — {{nativeName}}"
+  },
+  "commands": {
+    "history": {
+      "title": "Historique des commandes",
+      "description": "Afficher les commandes précédemment exécutées"
+    },
+    "fullscreen": {
+      "title": "Mode plein écran",
+      "description": "Passer en mode plein écran"
+    },
+    "minimize": {
+      "title": "Réduire",
+      "description": "Réduire le terminal en pastille de restauration"
+    },
+    "terminal": {
+      "title": "Mode terminal",
+      "description": "Entrer en mode terminal en plein écran"
+    },
+    "clear": {
+      "title": "Effacer l'écran",
+      "description": "Effacer l'écran du terminal"
+    },
+    "exit": {
+      "title": "Quitter",
+      "description": "Quitter le mode terminal ou plein écran"
+    },
+    "compgen": {
+      "title": "Lister les commandes",
+      "description": "Afficher toutes les commandes disponibles"
+    },
+    "help": {
+      "title": "Aide",
+      "description": "Afficher l'aide pour les commandes"
+    },
+    "theme": {
+      "title": "Changer de thème",
+      "description": "Basculer entre papier clair et espresso sombre"
+    },
+    "blank": {
+      "title": "Mode blank",
+      "description": "Si about:blank avait un mode sombre"
+    },
+    "lang": {
+      "title": "Langue",
+      "description": "Afficher ou changer la langue de l'interface (lang fr, lang de, …)"
+    },
+    "rm -rf": {
+      "title": "Tout supprimer",
+      "description": "Supprimer tout dans le répertoire courant"
+    },
+    "github": {
+      "title": "Profil GitHub",
+      "description": "Voir mes contributions open source et projets"
+    },
+    "hire me": {
+      "title": "Profil LinkedIn",
+      "description": "Voir mon expérience pro et mes coordonnées"
+    },
+    "x": {
+      "title": "Profil X/Twitter",
+      "description": "Me suivre sur X (anciennement Twitter)"
+    },
+    "bsky": {
+      "title": "Profil Bluesky",
+      "description": "Me suivre sur Bluesky"
+    },
+    "asdf": {
+      "title": "ASDF Version Manager",
+      "description": "Gestionnaire de versions d'outils. (Je me suis dit que ce serait une réponse amusante à un truc qu'on tape souvent en bidouillant.)"
+    },
+    "site code": {
+      "title": "Code source du site",
+      "description": "Voir le code source de ce site"
+    },
+    "notes": {
+      "title": "App Notes",
+      "description": "Mon application de notes"
+    },
+    "insulin": {
+      "title": "Calculateur d'insuline",
+      "description": "Calculer les besoins en insuline selon l'alimentation"
+    },
+    "shop": {
+      "title": "Boutique en ligne",
+      "description": "Ma boutique en ligne"
+    }
+  }
+}
