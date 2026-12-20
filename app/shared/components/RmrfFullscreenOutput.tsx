@@ -1,7 +1,20 @@
-export const RmrfFullscreenOutput = () => {
+interface RmrfFullscreenOutputProps {
+  onRecover: () => void;
+}
+
+export const RmrfFullscreenOutput = ({
+  onRecover,
+}: RmrfFullscreenOutputProps) => {
   return (
-    <div className="bg-black text-white text-left w-full mb-[30px] absolute top-0 left-0 h-full flex items-center justify-center text-[40px]">
-      💥 Oops! 🤐
+    <div className="trmrf" role="alertdialog" aria-label="Command joke overlay">
+      <div>💥 Oops! 🤐</div>
+      <p className="recover">
+        Press <kbd>Esc</kbd> or{" "}
+        <button type="button" className="tcmd" onClick={onRecover}>
+          restore
+        </button>{" "}
+        to recover
+      </p>
     </div>
   );
 };
