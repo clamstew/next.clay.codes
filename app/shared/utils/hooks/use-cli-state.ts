@@ -17,6 +17,7 @@ import {
   type Theme,
 } from "~/shared/utils/theme";
 import {
+  armCommandPromptKeyboardSettle,
   bindCommandPromptKeyboardGuards,
   scrollCommandPromptIntoView,
 } from "~/shared/utils/command-prompt-scroll";
@@ -325,6 +326,7 @@ function useCliState() {
       setCommand("");
       setHistoryIndex(-1);
       updateCommandPromptValue(commandPromptRef, "");
+      armCommandPromptKeyboardSettle();
       scrollCommandPromptIntoView(commandPromptRef.current, {
         force: true,
         delay: 100,
@@ -349,7 +351,7 @@ function useCliState() {
   );
 
   useEffect(() => {
-    // Effect runs after paint — the prompt input ref is populated by then.
+    // Effect runs after paint - the prompt input ref is populated by then.
     return bindCommandPromptKeyboardGuards(commandPromptRef.current);
   }, []);
 
@@ -515,6 +517,7 @@ function useCliState() {
     setCommandOutput("");
     updateCommandPromptValue(commandPromptRef, "");
     commandPromptRef.current?.focus({ preventScroll: true });
+    armCommandPromptKeyboardSettle();
     scrollCommandPromptIntoView(commandPromptRef.current, { force: true });
   };
 
@@ -527,6 +530,7 @@ function useCliState() {
     setCommand(value);
     updateCommandPromptValue(commandPromptRef, value);
     commandPromptRef.current?.focus({ preventScroll: true });
+    armCommandPromptKeyboardSettle();
     scrollCommandPromptIntoView(commandPromptRef.current, { force: true });
   };
 
