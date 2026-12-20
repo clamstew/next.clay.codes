@@ -5,6 +5,9 @@ const SAFE_TOP_PX = 16;
 const SAFE_BOTTOM_PX = 24;
 /** Place the prompt near this fraction of the visual viewport height. */
 const TARGET_VIEWPORT_RATIO = 0.45;
+/** Bounded window after focus/activation where resize may auto-scroll. */
+const KEYBOARD_SETTLE_MS = 600;
+const FOCUS_FALLBACK_MS = 300;
 
 export type ScrollPromptOptions = {
   /** Scroll even if the prompt already sits inside the safe band (fillCommand / focus). */
@@ -13,6 +16,15 @@ export type ScrollPromptOptions = {
   delay?: number;
 };
 
+/** Invalidates pending rAF / delayed scrolls from scrollCommandPromptIntoView. */
+let scrollEpoch = 0;
+
+/**
+ * Active settle controller registered by bindCommandPromptKeyboardGuards.
+ * fillCommand / runCommand / tryAgain re-arm through armCommandPromptKeyboardSettle.
+ */
+let activeSettleArm: (() => void) | null = null;
+
 export function getPreferredScrollBehavior(): ScrollBehavior {
   if (typeof window === "undefined") return "auto";
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -20,12 +32,19 @@ export function getPreferredScrollBehavior(): ScrollBehavior {
     : "smooth";
 }
 
-/** Keyboard chrome height in layout-viewport CSS pixels (0 when closed / unavailable). */
+/**
+ * Keyboard chrome height in layout-viewport CSS pixels (0 when closed / unavailable).
+ * Ignores pinch-zoom and sub-threshold toolbar-only deltas. Does not subtract
+ * visualViewport.offsetTop (that shrinks mid-scroll on iOS Safari).
+ */
 export function getKeyboardHeight(): number {
   if (typeof window === "undefined") return 0;
   const vv = window.visualViewport;
   if (!vv) return 0;
-  return Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  if (vv.scale !== 1) return 0;
+  const height = Math.max(0, window.innerHeight - vv.height);
+  if (height < KEYBOARD_HEIGHT_THRESHOLD) return 0;
+  return height;
 }
 
 export function isTouchOrVirtualKeyboardActive(): boolean {
@@ -44,6 +63,20 @@ export function setKeyboardInset(px: number): void {
 
 export function clearKeyboardInset(): void {
   setKeyboardInset(0);
+}
+
+/** Cancel any pending programmatic prompt scroll (rAF or delayed). */
+export function cancelPendingCommandPromptScroll(): void {
+  scrollEpoch += 1;
+}
+
+/**
+ * Re-arm the keyboard-open settle window while `#command-prompt` is focused.
+ * Call from fillCommand / runCommand / tryAgain so delayed keyboard animation
+ * can still lift the prompt even when focus did not re-fire.
+ */
+export function armCommandPromptKeyboardSettle(): void {
+  activeSettleArm?.();
 }
 
 function findScrollableScreen(el: HTMLElement): HTMLElement | null {
@@ -71,7 +104,10 @@ export function scrollCommandPromptIntoView(
 ): void {
   if (!prompt || typeof window === "undefined") return;
 
+  const epoch = ++scrollEpoch;
+
   const run = () => {
+    if (epoch !== scrollEpoch) return;
     const el = prompt;
     if (!el.isConnected) return;
 
@@ -113,23 +149,29 @@ export function scrollCommandPromptIntoView(
     }
   };
 
+  const schedule = () => {
+    if (epoch !== scrollEpoch) return;
+    // Wait a frame so focus / keyboard-inset padding can settle before measuring.
+    requestAnimationFrame(() => {
+      if (epoch !== scrollEpoch) return;
+      requestAnimationFrame(run);
+    });
+  };
+
   if (options.delay != null && options.delay > 0) {
-    window.setTimeout(run, options.delay);
+    window.setTimeout(schedule, options.delay);
     return;
   }
 
-  // Wait a frame so focus / keyboard-inset padding can settle before measuring.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(run);
-  });
+  schedule();
 }
-
-const FOCUS_FALLBACK_MS = 300;
 
 /**
  * While `#command-prompt` is focused, keep `--keyboard-inset` in sync with the
- * virtual keyboard and re-scroll on visualViewport *resize* (not scroll).
- * Returns an unsubscribe that also clears the inset.
+ * virtual keyboard. Auto-scroll on visualViewport resize only during a bounded
+ * settle window after focus/activation, and only when keyboard height grows.
+ * User scroll (touchmove / wheel) cancels pending settle work immediately.
+ * Returns an unsubscribe that always clears the inset.
  */
 export function bindCommandPromptKeyboardGuards(
   prompt: HTMLInputElement | null | undefined
@@ -139,7 +181,11 @@ export function bindCommandPromptKeyboardGuards(
   }
 
   let listening = false;
+  let userScrollListening = false;
   let fallbackTimer: number | null = null;
+  let settleTimer: number | null = null;
+  let settleUntil = 0;
+  let peakKeyboardHeight = 0;
 
   const syncInsetFromViewport = () => {
     if (document.activeElement !== prompt) {
@@ -149,10 +195,91 @@ export function bindCommandPromptKeyboardGuards(
     setKeyboardInset(getKeyboardHeight());
   };
 
+  const clearFallbackTimer = () => {
+    if (fallbackTimer != null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  };
+
+  const clearSettleTimer = () => {
+    if (settleTimer != null) {
+      window.clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+  };
+
+  const isSettling = () => Date.now() < settleUntil;
+
+  const cancelSettle = () => {
+    settleUntil = 0;
+    clearFallbackTimer();
+    clearSettleTimer();
+    cancelPendingCommandPromptScroll();
+  };
+
+  const beginSettleWindow = () => {
+    settleUntil = Date.now() + KEYBOARD_SETTLE_MS;
+    peakKeyboardHeight = getKeyboardHeight();
+    clearFallbackTimer();
+    clearSettleTimer();
+
+    settleTimer = window.setTimeout(() => {
+      settleTimer = null;
+      settleUntil = 0;
+    }, KEYBOARD_SETTLE_MS);
+
+    // Some mobile browsers animate the keyboard before/without a resize event.
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      getKeyboardHeight() > KEYBOARD_HEIGHT_THRESHOLD
+    ) {
+      fallbackTimer = window.setTimeout(() => {
+        fallbackTimer = null;
+        if (!isSettling()) return;
+        syncInsetFromViewport();
+        scrollCommandPromptIntoView(prompt, { force: true });
+      }, FOCUS_FALLBACK_MS);
+    }
+  };
+
   const onVisualViewportResize = () => {
     syncInsetFromViewport();
-    // Height changed (keyboard animating) — nudge prompt if obscured.
+    // Only auto-scroll during the settle window, and only when the keyboard
+    // height actually increases (ignore toolbar collapse/expand churn).
+    if (!isSettling()) return;
+
+    const kb = getKeyboardHeight();
+    if (kb <= peakKeyboardHeight) return;
+    peakKeyboardHeight = kb;
+    if (kb < KEYBOARD_HEIGHT_THRESHOLD) return;
+
     scrollCommandPromptIntoView(prompt, { force: false });
+  };
+
+  const onUserScrollIntent = () => {
+    if (!isSettling() && fallbackTimer == null) return;
+    cancelSettle();
+  };
+
+  const attachUserScrollListeners = () => {
+    if (userScrollListening) return;
+    window.addEventListener("touchmove", onUserScrollIntent, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("wheel", onUserScrollIntent, {
+      passive: true,
+      capture: true,
+    });
+    userScrollListening = true;
+  };
+
+  const detachUserScrollListeners = () => {
+    if (!userScrollListening) return;
+    window.removeEventListener("touchmove", onUserScrollIntent, true);
+    window.removeEventListener("wheel", onUserScrollIntent, true);
+    userScrollListening = false;
   };
 
   const attachViewportListener = () => {
@@ -169,53 +296,69 @@ export function bindCommandPromptKeyboardGuards(
     listening = false;
   };
 
-  const clearFallbackTimer = () => {
-    if (fallbackTimer != null) {
-      window.clearTimeout(fallbackTimer);
-      fallbackTimer = null;
-    }
+  const armSettle = () => {
+    if (document.activeElement !== prompt) return;
+    attachViewportListener();
+    attachUserScrollListeners();
+    syncInsetFromViewport();
+    beginSettleWindow();
   };
 
   const onFocus = () => {
-    attachViewportListener();
-    syncInsetFromViewport();
+    armSettle();
     scrollCommandPromptIntoView(prompt, { force: true });
-
-    // Some mobile browsers animate the keyboard before/without a resize event.
-    if (
-      window.matchMedia("(pointer: coarse)").matches ||
-      getKeyboardHeight() > KEYBOARD_HEIGHT_THRESHOLD
-    ) {
-      clearFallbackTimer();
-      fallbackTimer = window.setTimeout(() => {
-        fallbackTimer = null;
-        syncInsetFromViewport();
-        scrollCommandPromptIntoView(prompt, { force: true });
-      }, FOCUS_FALLBACK_MS);
-    }
   };
 
   const onBlur = () => {
-    clearFallbackTimer();
+    cancelSettle();
+    detachUserScrollListeners();
     detachViewportListener();
     clearKeyboardInset();
   };
 
+  const onInput = () => {
+    if (document.activeElement !== prompt) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const rect = prompt.getBoundingClientRect();
+    // Only re-arm / scroll when the user types while the prompt is off-band.
+    if (!isPromptOutsideSafeBand(rect, vv)) return;
+    armSettle();
+    scrollCommandPromptIntoView(prompt, { force: false });
+  };
+
   prompt.addEventListener("focus", onFocus);
   prompt.addEventListener("blur", onBlur);
+  prompt.addEventListener("input", onInput);
+  activeSettleArm = armSettle;
 
   // If already focused when the effect mounts (e.g. desktop autofocus), sync once.
   if (document.activeElement === prompt) {
     onFocus();
   }
 
-  return () => {
-    clearFallbackTimer();
+  const cleanup = () => {
+    if (activeSettleArm === armSettle) {
+      activeSettleArm = null;
+    }
+    cancelSettle();
+    detachUserScrollListeners();
     detachViewportListener();
     prompt.removeEventListener("focus", onFocus);
     prompt.removeEventListener("blur", onBlur);
-    if (document.activeElement !== prompt) {
-      clearKeyboardInset();
-    }
+    prompt.removeEventListener("input", onInput);
+    delete (prompt as HTMLInputElement & { __keyboardGuardsCleanup?: () => void })
+      .__keyboardGuardsCleanup;
+    // Always clear: unmount may happen while still focused.
+    clearKeyboardInset();
   };
+
+  // Headless verify script invokes this to simulate effect unmount while focused.
+  Object.defineProperty(prompt, "__keyboardGuardsCleanup", {
+    configurable: true,
+    writable: true,
+    value: cleanup,
+  });
+
+  return cleanup;
 }
