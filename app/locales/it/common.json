@@ -106,6 +106,59 @@
     "usage": "Uso: lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
+  "easterEggs": {
+    "sudo": {
+      "sandwich": "Va bene. 🥪",
+      "notInSudoers": "guest non è nel file sudoers. Questo incidente verrà segnalato."
+    },
+    "vim": {
+      "title": "[Senza nome]  --  vim clay.codes",
+      "titleNamed": "{{file}}  --  vim clay.codes",
+      "hint": "Digita :q!  per scappare (davvero)",
+      "status": "-- NORMAL --  digita :q! poi Invio",
+      "escaped": "Sei scappato da vim!"
+    },
+    "cowsay": {
+      "default": "muu da clay.codes"
+    },
+    "pwd": "/home/clay",
+    "cat": {
+      "meow": "miao. uso: cat <file>",
+      "isDirectory": "cat: {{name}}: È una directory",
+      "notFound": "cat: {{name}}: File o directory inesistente",
+      "readme": "# clay.codes\nBenvenuto alla scrivania tattile. Digita help, o esplora.",
+      "coffee": "stato caffè: in infusione eterna\npriorità: kids > code > sonno",
+      "secrets": "api_key=non_oggi\npassword=hunter2\n(sto scherzando)",
+      "jods": "#!/usr/bin/env jods\n# stato reattivo, API minuscola, grandi sorrisi\n# https://jods.run"
+    },
+    "whoami": {
+      "name": "guest",
+      "note": "(in visita su clay.codes — pulisci le scarpe)"
+    },
+    "uname": {
+      "short": "clay.codes",
+      "full": "clay.codes TactileDesk 1.0.0 web-bash #1 SMP guest@browser"
+    },
+    "uptime": "attivo dal 2022, 1 utente, carico: caffè, codice, kids",
+    "neofetch": {
+      "user": "guest@clay.codes",
+      "os": "OS: Tactile Desk",
+      "host": "Host: clay.codes",
+      "kernel": "Kernel: web-bash",
+      "shell": "Shell: prompt.js",
+      "theme": "Tema: carta/espresso",
+      "uptime": "Uptime: dal 2022"
+    },
+    "man": {
+      "usage": "Quale pagina di manuale vuoi?\nProva: man clay",
+      "missing": "Nessuna voce di manuale per {{topic}}",
+      "clay": {
+        "name": "NOME\n    clay - ingegnere di homepage personale",
+        "synopsis": "SINOSSI\n    clay [--curious] [--kind]",
+        "description": "DESCRIZIONE\n    Costruisce piccoli computer web e\n    spedisce terminali capricciosi da\n    una scrivania tattile online."
+      }
+    }
+  },
   "commands": {
     "history": {
       "title": "Cronologia comandi",
