@@ -155,6 +155,10 @@
       "title": "Elimina tutto",
       "description": "Elimina tutto nella directory corrente"
     },
+    "jods": {
+      "title": "Jods",
+      "description": "Libreria JavaScript reattiva per lo stato"
+    },
     "github": {
       "title": "Profilo GitHub",
       "description": "Vedi i miei contributi open source e i progetti"

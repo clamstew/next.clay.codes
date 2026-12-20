@@ -307,6 +307,11 @@ a {
   transition: transform 0.08s, box-shadow 0.08s;
 }
 
+/* Featured shortcut (Jods) spans full width so the remaining 8 tiles stay 2×4 */
+.card--featured {
+  grid-column: 1 / -1;
+}
+
 .card:hover {
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 var(--offset);

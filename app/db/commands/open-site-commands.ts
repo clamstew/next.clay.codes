@@ -1,6 +1,16 @@
 import { Command } from "~/types";
 
 export const goSiteCommands: Record<string, Command> = {
+  jods: {
+    command: "jods",
+    title: "Jods",
+    description: "Reactive JavaScript state library",
+    url: "https://jods.run",
+    emoji: "🐿️",
+    tags: ["jods", "javascript", "state", "framework", "open source"],
+    type: "webpage-shortcut",
+    status: "active",
+  },
   github: {
     command: "github",
     title: "GitHub Profile",

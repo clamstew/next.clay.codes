@@ -155,6 +155,10 @@
       "title": "Apagar tudo",
       "description": "Apagar tudo no diretório atual"
     },
+    "jods": {
+      "title": "Jods",
+      "description": "Biblioteca JavaScript reativa de estado"
+    },
     "github": {
       "title": "Perfil do GitHub",
       "description": "Ver as minhas contribuições open source e projetos"
