@@ -9,6 +9,7 @@ import {
   getMatchingCommands,
   normalizeCommandInput,
 } from "~/shared/utils/commands-utils";
+import { tryEasterEgg } from "~/shared/utils/easter-eggs";
 import { delayOpenSite, safeExitFullscreen } from "~/shared/utils/browser";
 import {
   applyTheme,
@@ -192,120 +193,135 @@ function useCliState() {
         setCommandOutput(output);
         setCommandError(error);
       } else {
-        switch (cmd) {
-          case tc.history.command: {
-            const lines = [
-              ...commandHistory.map((item) => `* ${item.command}`),
-              `* ${cmd}`,
-            ];
-            output = lines.join("<br />");
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.fullscreen.command: {
-            enterFullscreenUi(false);
-            output = t("terminal.fullscreen");
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.minimize.command: {
-            setMinimizedUi(true);
-            output = t("terminal.minimize");
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.clear.command: {
-            output = "";
-            setCommandOutput("");
-            setCommandError("");
-            setCommand("");
-            // Hide prior scrollback and the `clear` entry that is appended below.
-            setClearedHistoryCount(commandHistory.length + 1);
-            exitFullscreenUi();
-            updateCommandPromptValue(commandPromptRef, "");
-            break;
-          }
-
-          case tc.terminal.command: {
-            enterFullscreenUi(true);
-            output = t("terminal.postFullscreenActivated");
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.exit.command: {
-            if (isFullscreenTerminal) {
-              setIsFullscreenTerminal(false);
-              document.body.classList.remove("is-terminal");
-              output = t("terminal.exitedTerminal");
-            } else if (isFullscreen) {
-              exitFullscreenUi();
-              output = t("terminal.exitedFullscreen");
-            } else {
-              output = t("terminal.nothingToExit");
-            }
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.compgen.command: {
-            output = SpecialCommandOutputTokens.ShowCommandList;
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.help.command: {
-            output = SpecialCommandOutputTokens.ShowHelpList;
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.theme.command: {
-            const next = theme === "dark" ? "light" : "dark";
-            setTheme(next);
-            output = t("terminal.themeSwitched", {
-              theme:
-                next === "dark"
-                  ? t("topBar.themeDark")
-                  : t("topBar.themeLight"),
-            });
-            setCommandOutput(output);
-            setCommandError("");
-            break;
-          }
-
-          case tc.blank.command:
-          case "/blank": {
-            output = t("terminal.blankMessage");
-            setCommandOutput(output);
-            setCommandError("");
-            navigate("/blank");
-            break;
-          }
-
-          case tc["rm -rf"].command: {
+        const easterEgg = tryEasterEgg(cmd, t);
+        if (easterEgg) {
+          if (easterEgg.kind === "rmrf") {
             output = "💥";
             setCommandOutput(output);
             setCommandError("");
             setIsRmrfActive(true);
-            break;
-          }
-
-          default: {
-            error = t("terminal.commandNotFound", { command: cmd });
-            output = "";
+          } else {
+            output = easterEgg.output;
+            error = easterEgg.error ?? "";
+            setCommandOutput(output);
             setCommandError(error);
-            setCommandOutput("");
+          }
+        } else {
+          switch (cmd) {
+            case tc.history.command: {
+              const lines = [
+                ...commandHistory.map((item) => `* ${item.command}`),
+                `* ${cmd}`,
+              ];
+              output = lines.join("<br />");
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.fullscreen.command: {
+              enterFullscreenUi(false);
+              output = t("terminal.fullscreen");
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.minimize.command: {
+              setMinimizedUi(true);
+              output = t("terminal.minimize");
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.clear.command: {
+              output = "";
+              setCommandOutput("");
+              setCommandError("");
+              setCommand("");
+              // Hide prior scrollback and the `clear` entry that is appended below.
+              setClearedHistoryCount(commandHistory.length + 1);
+              exitFullscreenUi();
+              updateCommandPromptValue(commandPromptRef, "");
+              break;
+            }
+
+            case tc.terminal.command: {
+              enterFullscreenUi(true);
+              output = t("terminal.postFullscreenActivated");
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.exit.command: {
+              if (isFullscreenTerminal) {
+                setIsFullscreenTerminal(false);
+                document.body.classList.remove("is-terminal");
+                output = t("terminal.exitedTerminal");
+              } else if (isFullscreen) {
+                exitFullscreenUi();
+                output = t("terminal.exitedFullscreen");
+              } else {
+                output = t("terminal.nothingToExit");
+              }
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.compgen.command: {
+              output = SpecialCommandOutputTokens.ShowCommandList;
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.help.command: {
+              output = SpecialCommandOutputTokens.ShowHelpList;
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.theme.command: {
+              const next = theme === "dark" ? "light" : "dark";
+              setTheme(next);
+              output = t("terminal.themeSwitched", {
+                theme:
+                  next === "dark"
+                    ? t("topBar.themeDark")
+                    : t("topBar.themeLight"),
+              });
+              setCommandOutput(output);
+              setCommandError("");
+              break;
+            }
+
+            case tc.blank.command:
+            case "/blank": {
+              output = t("terminal.blankMessage");
+              setCommandOutput(output);
+              setCommandError("");
+              navigate("/blank");
+              break;
+            }
+
+            case tc["rm -rf"].command: {
+              output = "💥";
+              setCommandOutput(output);
+              setCommandError("");
+              setIsRmrfActive(true);
+              break;
+            }
+
+            default: {
+              error = t("terminal.commandNotFound", { command: cmd });
+              output = "";
+              setCommandError(error);
+              setCommandOutput("");
+            }
           }
         }
       }

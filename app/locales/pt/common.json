@@ -106,6 +106,59 @@
     "usage": "Uso: lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
+  "easterEggs": {
+    "sudo": {
+      "sandwich": "Tá bom. 🥪",
+      "notInSudoers": "guest não está no ficheiro sudoers. Este incidente será reportado."
+    },
+    "vim": {
+      "title": "[Sem nome]  --  vim clay.codes",
+      "titleNamed": "{{file}}  --  vim clay.codes",
+      "hint": "Escreve :q!  para escapar (a sério)",
+      "status": "-- NORMAL --  escreve :q! e Enter",
+      "escaped": "Escapaste do vim!"
+    },
+    "cowsay": {
+      "default": "muu desde clay.codes"
+    },
+    "pwd": "/home/clay",
+    "cat": {
+      "meow": "miau. uso: cat <ficheiro>",
+      "isDirectory": "cat: {{name}}: É um diretório",
+      "notFound": "cat: {{name}}: Ficheiro ou diretório inexistente",
+      "readme": "# clay.codes\nBem-vindo à secretária tátil. Escreve help, ou explora.",
+      "coffee": "estado do café: a ferver eternamente\nprioridade: kids > code > sono",
+      "secrets": "api_key=não_hoje\npassword=hunter2\n(é brincadeira)",
+      "jods": "#!/usr/bin/env jods\n# estado reativo, API pequenina, grandes sorrisos\n# https://jods.run"
+    },
+    "whoami": {
+      "name": "guest",
+      "note": "(a visitar clay.codes — limpa os sapatos)"
+    },
+    "uname": {
+      "short": "clay.codes",
+      "full": "clay.codes TactileDesk 1.0.0 web-bash #1 SMP guest@browser"
+    },
+    "uptime": "ligado desde 2022, 1 utilizador, carga: café, código, kids",
+    "neofetch": {
+      "user": "guest@clay.codes",
+      "os": "OS: Tactile Desk",
+      "host": "Host: clay.codes",
+      "kernel": "Kernel: web-bash",
+      "shell": "Shell: prompt.js",
+      "theme": "Tema: papel/espresso",
+      "uptime": "Uptime: desde 2022"
+    },
+    "man": {
+      "usage": "Que página de manual queres?\nTenta: man clay",
+      "missing": "Sem entrada de manual para {{topic}}",
+      "clay": {
+        "name": "NOME\n    clay - engenheiro de homepage pessoal",
+        "synopsis": "SINOPSE\n    clay [--curious] [--kind]",
+        "description": "DESCRIÇÃO\n    Constrói pequenos computadores web\n    e envia terminais caprichosos de\n    uma secretária tátil online."
+      }
+    }
+  },
   "commands": {
     "history": {
       "title": "Histórico de comandos",

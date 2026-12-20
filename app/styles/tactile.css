@@ -825,6 +825,48 @@ body.is-terminal .tbar .tt span {
   color: #8a8074;
 }
 
+/* Easter-egg ASCII art: keep page width stable on narrow phones. */
+.tegg-ascii {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font: inherit;
+  font-family: var(--mono);
+  line-height: 1.25;
+  white-space: pre;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.tegg-sl-track {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.tegg-sl {
+  display: inline-block;
+  animation: tegg-sl-chug 6s linear infinite;
+}
+
+@keyframes tegg-sl-chug {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tegg-sl {
+    animation: none;
+    transform: none;
+  }
+}
+
 .trmrf {
   position: fixed;
   inset: 0;

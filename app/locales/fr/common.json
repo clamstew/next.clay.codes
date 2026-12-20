@@ -106,6 +106,59 @@
     "usage": "Utilisation : lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
+  "easterEggs": {
+    "sudo": {
+      "sandwich": "D'accord. 🥪",
+      "notInSudoers": "guest n'est pas dans le fichier sudoers. Cet incident sera signalé."
+    },
+    "vim": {
+      "title": "[Sans nom]  --  vim clay.codes",
+      "titleNamed": "{{file}}  --  vim clay.codes",
+      "hint": "Tapez :q!  pour vous échapper (sérieusement)",
+      "status": "-- NORMAL --  tapez :q! puis Entrée",
+      "escaped": "Tu as échappé à vim !"
+    },
+    "cowsay": {
+      "default": "meuh depuis clay.codes"
+    },
+    "pwd": "/home/clay",
+    "cat": {
+      "meow": "miaou. usage : cat <fichier>",
+      "isDirectory": "cat: {{name}}: Est un répertoire",
+      "notFound": "cat: {{name}}: Aucun fichier ou dossier de ce type",
+      "readme": "# clay.codes\nBienvenue au bureau tactile. Tape help, ou fouine un peu.",
+      "coffee": "état du café : infusion éternelle\npriorité : kids > code > sommeil",
+      "secrets": "api_key=pas_aujourd_hui\npassword=hunter2\n(je plaisante)",
+      "jods": "#!/usr/bin/env jods\n# état réactif, API minuscule, grands sourires\n# https://jods.run"
+    },
+    "whoami": {
+      "name": "guest",
+      "note": "(en visite sur clay.codes — essuie tes pieds)"
+    },
+    "uname": {
+      "short": "clay.codes",
+      "full": "clay.codes TactileDesk 1.0.0 web-bash #1 SMP guest@browser"
+    },
+    "uptime": "en marche depuis 2022, 1 utilisateur, charge : café, code, kids",
+    "neofetch": {
+      "user": "guest@clay.codes",
+      "os": "OS: Tactile Desk",
+      "host": "Hôte: clay.codes",
+      "kernel": "Noyau: web-bash",
+      "shell": "Shell: prompt.js",
+      "theme": "Thème: papier/espresso",
+      "uptime": "Uptime: depuis 2022"
+    },
+    "man": {
+      "usage": "Quelle page de manuel voulez-vous ?\nEssayez : man clay",
+      "missing": "Aucune entrée de manuel pour {{topic}}",
+      "clay": {
+        "name": "NOM\n    clay - ingénieur de page personnelle",
+        "synopsis": "SYNOPSIS\n    clay [--curious] [--kind]",
+        "description": "DESCRIPTION\n    Construit de petits ordinateurs web\n    et livre des terminaux fantaisistes\n    depuis un bureau tactile en ligne."
+      }
+    }
+  },
   "commands": {
     "history": {
       "title": "Historique des commandes",

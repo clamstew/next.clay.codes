@@ -106,6 +106,59 @@
     "usage": "Uso: lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
+  "easterEggs": {
+    "sudo": {
+      "sandwich": "Vale. 🥪",
+      "notInSudoers": "guest no está en el archivo sudoers. Este incidente será reportado."
+    },
+    "vim": {
+      "title": "[Sin nombre]  --  vim clay.codes",
+      "titleNamed": "{{file}}  --  vim clay.codes",
+      "hint": "Escribe :q!  para escapar (en serio)",
+      "status": "-- NORMAL --  escribe :q! y Enter",
+      "escaped": "¡Escapaste de vim!"
+    },
+    "cowsay": {
+      "default": "muu desde clay.codes"
+    },
+    "pwd": "/home/clay",
+    "cat": {
+      "meow": "miau. uso: cat <archivo>",
+      "isDirectory": "cat: {{name}}: Es un directorio",
+      "notFound": "cat: {{name}}: No existe el archivo o el directorio",
+      "readme": "# clay.codes\nBienvenido al escritorio táctil. Escribe help, o explora.",
+      "coffee": "estado del café: infusion eterna\nprioridad: kids > code > sueño",
+      "secrets": "api_key=no_hoy\npassword=hunter2\n(es broma)",
+      "jods": "#!/usr/bin/env jods\n# estado reactivo, API pequeña, grandes sonrisas\n# https://jods.run"
+    },
+    "whoami": {
+      "name": "guest",
+      "note": "(visitando clay.codes — limpia tus zapatos)"
+    },
+    "uname": {
+      "short": "clay.codes",
+      "full": "clay.codes TactileDesk 1.0.0 web-bash #1 SMP guest@browser"
+    },
+    "uptime": "en marcha desde 2022, 1 usuario, carga: café, código, kids",
+    "neofetch": {
+      "user": "guest@clay.codes",
+      "os": "OS: Tactile Desk",
+      "host": "Host: clay.codes",
+      "kernel": "Kernel: web-bash",
+      "shell": "Shell: prompt.js",
+      "theme": "Tema: papel/espresso",
+      "uptime": "Uptime: desde 2022"
+    },
+    "man": {
+      "usage": "¿Qué página del manual quieres?\nPrueba: man clay",
+      "missing": "No hay entrada de manual para {{topic}}",
+      "clay": {
+        "name": "NOMBRE\n    clay - ingeniero de homepage personal",
+        "synopsis": "SINOPSIS\n    clay [--curious] [--kind]",
+        "description": "DESCRIPCIÓN\n    Construye pequeños ordenadores web\n    y envía terminales caprichosos desde\n    un escritorio táctil en línea."
+      }
+    }
+  },
   "commands": {
     "history": {
       "title": "Historial de comandos",

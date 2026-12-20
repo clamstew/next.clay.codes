@@ -106,6 +106,59 @@
     "usage": "Usage: lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
+  "easterEggs": {
+    "sudo": {
+      "sandwich": "Okay. 🥪",
+      "notInSudoers": "guest is not in the sudoers file. This incident will be reported."
+    },
+    "vim": {
+      "title": "[No Name]  --  clay.codes vim",
+      "titleNamed": "{{file}}  --  clay.codes vim",
+      "hint": "Type :q!  to escape (really)",
+      "status": "-- NORMAL --  type :q! then Enter",
+      "escaped": "You escaped vim!"
+    },
+    "cowsay": {
+      "default": "moo from clay.codes"
+    },
+    "pwd": "/home/clay",
+    "cat": {
+      "meow": "meow. usage: cat <file>",
+      "isDirectory": "cat: {{name}}: Is a directory",
+      "notFound": "cat: {{name}}: No such file or directory",
+      "readme": "# clay.codes\nWelcome to the tactile desk. Type help, or poke around.",
+      "coffee": "brew status: eternally brewing\npriority: kids > code > sleep",
+      "secrets": "api_key=not_today\npassword=hunter2\n(just kidding)",
+      "jods": "#!/usr/bin/env jods\n# reactive state, tiny API, big grins\n# https://jods.run"
+    },
+    "whoami": {
+      "name": "guest",
+      "note": "(visiting clay.codes — wipe your feet)"
+    },
+    "uname": {
+      "short": "clay.codes",
+      "full": "clay.codes TactileDesk 1.0.0 web-bash #1 SMP guest@browser"
+    },
+    "uptime": "up since 2022, 1 user, load average: coffee, code, kids",
+    "neofetch": {
+      "user": "guest@clay.codes",
+      "os": "OS: Tactile Desk",
+      "host": "Host: clay.codes",
+      "kernel": "Kernel: web-bash",
+      "shell": "Shell: prompt.js",
+      "theme": "Theme: paper/espresso",
+      "uptime": "Uptime: since 2022"
+    },
+    "man": {
+      "usage": "What manual page do you want?\nTry: man clay",
+      "missing": "No manual entry for {{topic}}",
+      "clay": {
+        "name": "NAME\n    clay - personal homepage engineer",
+        "synopsis": "SYNOPSIS\n    clay [--curious] [--kind]",
+        "description": "DESCRIPTION\n    Builds tiny web computers and\n    ships whimsical terminals from\n    a tactile desk somewhere online."
+      }
+    }
+  },
   "commands": {
     "history": {
       "title": "Command History",
