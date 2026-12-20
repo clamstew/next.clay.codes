@@ -14,7 +14,7 @@ function App() {
     command,
     commandError,
     commandOutput,
-    commandHistory,
+    visibleCommandHistory,
     isFullscreenTerminal,
     isFullscreen,
     isMinimized,
@@ -75,7 +75,7 @@ function App() {
           setCommand={setCommand}
           commandError={commandError}
           commandOutput={commandOutput}
-          commandHistory={commandHistory}
+          commandHistory={visibleCommandHistory}
           matchingCommands={commandsThatMatchPartialCommand}
           matchingCommandTyped={matchingCommandTyped}
           tryAgain={tryAgain}
