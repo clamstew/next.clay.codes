@@ -19,7 +19,7 @@
     "commandPrompt": "Befehlseingabe",
     "restoreTerminal": "Terminal wiederherstellen",
     "exitBlank": "Blank-Modus verlassen — klicken oder Escape drücken",
-    "rmrfOverlay": "Befehlsscherz-Overlay",
+    "rmrfOverlay": "Scherzbefehl-Overlay",
     "toggleTheme": "Theme umschalten"
   },
   "topBar": {
@@ -32,7 +32,7 @@
     "eyebrow": "clay.codes · persönliche Startseite",
     "heading": "Hi, ich bin <em>Clay</em>.",
     "bio": "Ich baue langsam einen Online-Webcomputer über mich und meine Interessen, schätze ich. 🤷‍♂️",
-    "shortcutsHeading": "Shortcuts",
+    "shortcutsHeading": "Kurzbefehle",
     "shortcutsHint": "Namen tippen oder Karte wählen",
     "terminalHeading": "Terminal-Befehle",
     "terminalHint": "füllt die Eingabe"

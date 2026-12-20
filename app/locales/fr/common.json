@@ -12,14 +12,14 @@
     "siteControls": "Contrôles du site",
     "language": "Langue",
     "shortcutCards": "Cartes de raccourcis",
-    "terminalCommands": "Raccourcis de commandes terminal",
+    "terminalCommands": "Raccourcis des commandes du terminal",
     "terminal": "Terminal",
     "minimizeTerminal": "Réduire le terminal",
     "toggleFullscreen": "Basculer le terminal en plein écran",
     "commandPrompt": "Invite de commande",
     "restoreTerminal": "Restaurer le terminal",
     "exitBlank": "Quitter le mode blank — cliquer ou appuyer sur Échap pour revenir",
-    "rmrfOverlay": "Superposition blague de commande",
+    "rmrfOverlay": "Overlay de la blague de commande",
     "toggleTheme": "Changer de thème"
   },
   "topBar": {
@@ -34,11 +34,11 @@
     "bio": "Je construis lentement un ordinateur web sur moi et mes centres d'intérêt, je suppose. 🤷‍♂️",
     "shortcutsHeading": "Raccourcis",
     "shortcutsHint": "tapez un nom, ou choisissez une carte",
-    "terminalHeading": "Commandes terminal",
+    "terminalHeading": "Commandes du terminal",
     "terminalHint": "remplit l'invite"
   },
   "footer": {
-    "focusHint": "<kbd>/</kbd> focus l'invite · <kbd>Esc</kbd> réinitialise",
+    "focusHint": "<kbd>/</kbd> donne le focus à l'invite · <kbd>Esc</kbd> réinitialise",
     "siteCode": "code du site"
   },
   "pill": {
@@ -103,7 +103,7 @@
     "current": "Actuelle: {{code}} — {{nativeName}}",
     "switched": "Langue définie sur {{code}} ({{nativeName}}).",
     "unknown": "Langue inconnue: {{code}}. Essayez: lang en|fr|it|de|es|pt",
-    "usage": "Usage: lang [en|fr|it|de|es|pt]",
+    "usage": "Utilisation : lang [en|fr|it|de|es|pt]",
     "line": "{{code}} — {{nativeName}}"
   },
   "commands": {

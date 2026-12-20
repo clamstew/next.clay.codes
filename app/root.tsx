@@ -8,22 +8,38 @@ import {
   isRouteErrorResponse,
   useLoaderData,
   useRouteError,
+  useRouteLoaderData,
   Link,
 } from "@remix-run/react";
-import type { LinksFunction, MetaFunction } from "@netlify/remix-runtime";
+import type {
+  HeadersFunction,
+  LinksFunction,
+  MetaFunction,
+} from "@netlify/remix-runtime";
 import { useCallback, useEffect, useState } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import "~/styles/tactile.css";
-import { createI18nInstance, ensureI18n, getFixedT } from "~/i18n/instance";
+import { createI18nInstance, getFixedT } from "~/i18n/instance";
 import {
   fallbackLocale,
   getLocaleDir,
   isLocaleCode,
+  LOCALE_COOKIE_NAME,
   type LocaleCode,
 } from "~/i18n/config";
-import { detectLocale, serializeLocaleCookie } from "~/i18n/detect";
+import {
+  detectLocale,
+  localeResponseHeaders,
+  normalizeLocaleTag,
+} from "~/i18n/detect";
 import { LocaleProvider } from "~/i18n/LocaleContext";
 import { THEME_BOOTSTRAP_SCRIPT } from "~/shared/utils/theme";
+
+type RootLoaderData = {
+  locale: string;
+  title: string;
+  description: string;
+};
 
 export const links: LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -76,11 +92,41 @@ export async function loader({ request }: { request: Request }) {
       description: t("meta.description"),
     },
     {
-      headers: {
-        "Set-Cookie": serializeLocaleCookie(locale),
-      },
+      headers: localeResponseHeaders(locale, request),
     }
   );
+}
+
+/** Keep locale Vary/Cookie headers on the document response. */
+export const headers: HeadersFunction = ({ loaderHeaders }) => {
+  const next = new Headers(loaderHeaders);
+  const vary = new Set(
+    (next.get("Vary") ?? "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+  );
+  vary.add("Accept-Language");
+  vary.add("Cookie");
+  next.set("Vary", [...vary].join(", "));
+  return next;
+};
+
+function readBrowserLocaleFallback(): LocaleCode {
+  if (typeof document === "undefined") return fallbackLocale;
+
+  const htmlLang = normalizeLocaleTag(document.documentElement.lang);
+  if (htmlLang) return htmlLang;
+
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${LOCALE_COOKIE_NAME}=([^;]*)`)
+  );
+  if (match?.[1]) {
+    const fromCookie = normalizeLocaleTag(decodeURIComponent(match[1]));
+    if (fromCookie) return fromCookie;
+  }
+
+  return fallbackLocale;
 }
 
 export default function App() {
@@ -137,27 +183,37 @@ export default function App() {
 export function ErrorBoundary() {
   const error = useRouteError();
   const is404 = isRouteErrorResponse(error) && error.status === 404;
+  const rootData = useRouteLoaderData("root") as RootLoaderData | undefined;
 
-  const [i18n] = useState(() => {
-    const htmlLang =
-      typeof document !== "undefined" ? document.documentElement.lang : "";
-    const locale = isLocaleCode(htmlLang) ? htmlLang : fallbackLocale;
-    return createI18nInstance(locale);
-  });
+  const locale: LocaleCode = isLocaleCode(rootData?.locale)
+    ? rootData.locale
+    : readBrowserLocaleFallback();
 
-  const locale = isLocaleCode(i18n.language) ? i18n.language : fallbackLocale;
+  const [i18n] = useState(() => createI18nInstance(locale));
   const dir = getLocaleDir(locale);
   const t = i18n.getFixedT(locale);
+
+  useEffect(() => {
+    if (i18n.language !== locale) {
+      void i18n.changeLanguage(locale);
+    }
+  }, [i18n, locale]);
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* Single title — skip <Meta /> so root home title does not duplicate. */}
         <title>
           {is404 ? t("meta.notFoundTitle") : t("meta.errorTitle")}
         </title>
-        <Meta />
+        <meta
+          name="description"
+          content={
+            is404 ? t("error.notFoundBody") : t("error.genericBody")
+          }
+        />
         <Links />
         <script
           dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
@@ -189,6 +245,3 @@ function ErrorBoundaryBody({ is404 }: { is404: boolean }) {
     </main>
   );
 }
-
-// Keep a default instance warm for tooling / non-provider contexts.
-ensureI18n(fallbackLocale);

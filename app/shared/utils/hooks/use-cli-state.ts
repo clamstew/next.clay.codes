@@ -277,7 +277,12 @@ function useCliState() {
           case tc.theme.command: {
             const next = theme === "dark" ? "light" : "dark";
             setTheme(next);
-            output = t("terminal.themeSwitched", { theme: next });
+            output = t("terminal.themeSwitched", {
+              theme:
+                next === "dark"
+                  ? t("topBar.themeDark")
+                  : t("topBar.themeLight"),
+            });
             setCommandOutput(output);
             setCommandError("");
             break;

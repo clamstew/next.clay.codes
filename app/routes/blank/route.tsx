@@ -3,7 +3,7 @@ import { useNavigate } from "@remix-run/react";
 import type { MetaFunction } from "@netlify/remix-runtime";
 import { json } from "@netlify/remix-runtime";
 import { useTranslation } from "react-i18next";
-import { detectLocale, serializeLocaleCookie } from "~/i18n/detect";
+import { detectLocale, localeResponseHeaders } from "~/i18n/detect";
 import { getFixedT } from "~/i18n/instance";
 
 export async function loader({ request }: { request: Request }) {
@@ -17,9 +17,7 @@ export async function loader({ request }: { request: Request }) {
       description: t("meta.blankDescription"),
     },
     {
-      headers: {
-        "Set-Cookie": serializeLocaleCookie(locale),
-      },
+      headers: localeResponseHeaders(locale, request),
     }
   );
 }

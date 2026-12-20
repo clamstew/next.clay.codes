@@ -19,7 +19,7 @@
     "commandPrompt": "Prompt de comandos",
     "restoreTerminal": "Restaurar terminal",
     "exitBlank": "Sair do modo blank — clica ou pressiona Escape para voltar",
-    "rmrfOverlay": "Sobreposição de piada de comando",
+    "rmrfOverlay": "Sobreposição da piada do comando",
     "toggleTheme": "Alternar tema"
   },
   "topBar": {

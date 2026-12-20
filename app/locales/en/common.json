@@ -19,7 +19,7 @@
     "commandPrompt": "Command prompt",
     "restoreTerminal": "Restore terminal",
     "exitBlank": "Exit blank mode — click or press Escape to return",
-    "rmrfOverlay": "Command joke overlay",
+    "rmrfOverlay": "Joke command overlay",
     "toggleTheme": "Toggle theme"
   },
   "topBar": {
