@@ -66,6 +66,8 @@ function useCliState() {
   const [commandHistory, setCommandHistory] = useState<CommandHistoryItem[]>(
     []
   );
+  // Visible scrollback cutoff — full commandHistory stays intact for ↑/↓ and `history`.
+  const [clearedHistoryCount, setClearedHistoryCount] = useState(0);
   const [isFullscreenTerminal, setIsFullscreenTerminal] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -231,6 +233,8 @@ function useCliState() {
             setCommandOutput("");
             setCommandError("");
             setCommand("");
+            // Hide prior scrollback and the `clear` entry that is appended below.
+            setClearedHistoryCount(commandHistory.length + 1);
             exitFullscreenUi();
             updateCommandPromptValue(commandPromptRef, "");
             break;
@@ -524,6 +528,8 @@ function useCliState() {
     commandPromptRef.current?.focus({ preventScroll: true });
   };
 
+  const visibleCommandHistory = commandHistory.slice(clearedHistoryCount);
+
   return {
     commandPromptRef,
     command,
@@ -532,6 +538,7 @@ function useCliState() {
     commandOutput,
     setCommandOutput,
     commandHistory,
+    visibleCommandHistory,
     isFullscreenTerminal,
     setIsFullscreenTerminal,
     isFullscreen,
