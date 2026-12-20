@@ -23,6 +23,8 @@
   --serif: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Extra scroll room while the mobile virtual keyboard is open (set from JS). */
+  --keyboard-inset: 0px;
 }
 
 html[data-theme="dark"] {
@@ -64,6 +66,8 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  /* Lets the page scroll far enough to lift #command-prompt above the keyboard. */
+  padding-bottom: var(--keyboard-inset, 0px);
 }
 
 a {
@@ -509,9 +513,11 @@ a {
   gap: 10px;
   font-size: clamp(20px, 2vw, 26px);
   padding: 4px 0;
+  scroll-margin-block: 24px;
 }
 
-.promptrow input {
+.promptrow input,
+#command-prompt {
   flex: 1;
   min-width: 0;
   background: transparent;
@@ -519,8 +525,11 @@ a {
   outline: 0;
   color: var(--term-ink);
   font: inherit;
+  /* Keep >= 16px so iOS Safari never auto-zooms on focus. */
+  font-size: max(16px, 1em);
   caret-color: var(--term-amber);
   padding: 4px 0;
+  scroll-margin-block: 24px;
 }
 
 .promptrow input::placeholder {
@@ -798,6 +807,7 @@ body.is-fullscreen .screen {
   max-height: none;
   flex: 1;
   padding: 28px 32px;
+  padding-bottom: calc(28px + var(--keyboard-inset, 0px));
 }
 
 body.is-terminal .tbar {
