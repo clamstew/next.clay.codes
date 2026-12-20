@@ -19,10 +19,11 @@ export function ShortcutCards({ onRun }: ShortcutCardsProps) {
     <div className="cards" aria-label={t("a11y.shortcutCards")}>
       {listedShortcuts.map((raw) => {
         const cmd = translateCommand(raw);
+        const isFeatured = cmd.command === "jods";
         return (
           <a
             key={cmd.command}
-            className="card"
+            className={isFeatured ? "card card--featured" : "card"}
             href={cmd.url}
             target="_blank"
             rel="noopener noreferrer"

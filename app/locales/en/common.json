@@ -155,6 +155,10 @@
       "title": "Delete Everything",
       "description": "Delete everything in the current directory"
     },
+    "jods": {
+      "title": "Jods",
+      "description": "Reactive JavaScript state library"
+    },
     "github": {
       "title": "GitHub Profile",
       "description": "View my open source contributions and projects"

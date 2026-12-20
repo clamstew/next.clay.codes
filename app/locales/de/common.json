@@ -155,6 +155,10 @@
       "title": "Alles löschen",
       "description": "Alles im aktuellen Verzeichnis löschen"
     },
+    "jods": {
+      "title": "Jods",
+      "description": "Reaktive JavaScript-State-Bibliothek"
+    },
     "github": {
       "title": "GitHub-Profil",
       "description": "Meine Open-Source-Beiträge und Projekte ansehen"
