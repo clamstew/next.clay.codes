@@ -11,10 +11,18 @@ import {
   Link,
 } from "@remix-run/react";
 import type { LinksFunction, MetaFunction } from "@netlify/remix-runtime";
-import { useChangeLanguage } from "remix-i18next/react";
-import { useTranslation } from "react-i18next";
+import { useCallback, useEffect, useState } from "react";
+import { I18nextProvider, useTranslation } from "react-i18next";
 import "~/styles/tactile.css";
-import getI18nInstance from "./utils/i18n";
+import { createI18nInstance, ensureI18n, getFixedT } from "~/i18n/instance";
+import {
+  fallbackLocale,
+  getLocaleDir,
+  isLocaleCode,
+  type LocaleCode,
+} from "~/i18n/config";
+import { detectLocale, serializeLocaleCookie } from "~/i18n/detect";
+import { LocaleProvider } from "~/i18n/LocaleContext";
 import { THEME_BOOTSTRAP_SCRIPT } from "~/shared/utils/theme";
 
 export const links: LinksFunction = () => [
@@ -36,54 +44,74 @@ export const links: LinksFunction = () => [
   },
 ];
 
-export const meta: MetaFunction = () => [
-  { title: "Clay Stewart · clay.codes" },
-  {
-    name: "description",
-    content:
-      "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️",
-  },
-  { property: "og:type", content: "website" },
-  { property: "og:url", content: "https://clay.codes/" },
-  { property: "og:title", content: "Clay Stewart · clay.codes" },
-  {
-    property: "og:description",
-    content:
-      "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️",
-  },
-  { property: "og:site_name", content: "clay.codes" },
-  { name: "twitter:card", content: "summary" },
-  { name: "twitter:title", content: "Clay Stewart · clay.codes" },
-  {
-    name: "twitter:description",
-    content:
-      "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️",
-  },
-  { name: "theme-color", content: "#fbf8f2" },
-];
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  const title = data?.title ?? "Clay Stewart · clay.codes";
+  const description =
+    data?.description ??
+    "Slowly building an online web computer about myself and interests, I guess. 🤷‍♂️";
 
-function normalizeLocale(headerValue: string | null): string {
-  if (!headerValue || headerValue === "*") return "en";
-  const primary = headerValue.split(",")[0]?.trim().split(";")[0]?.trim();
-  if (!primary || primary === "*") return "en";
-  // Site only ships English today.
-  return primary.toLowerCase().startsWith("en") ? "en" : "en";
-}
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: "https://clay.codes/" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:site_name", content: "clay.codes" },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+    { name: "theme-color", content: "#fbf8f2" },
+  ];
+};
 
 export async function loader({ request }: { request: Request }) {
-  const locale = normalizeLocale(request.headers.get("Accept-Language"));
-  return json({ locale });
+  const locale = detectLocale(request);
+  const t = getFixedT(locale);
+
+  return json(
+    {
+      locale,
+      title: t("meta.title"),
+      description: t("meta.description"),
+    },
+    {
+      headers: {
+        "Set-Cookie": serializeLocaleCookie(locale),
+      },
+    }
+  );
 }
 
-getI18nInstance("en");
-
 export default function App() {
-  const { locale } = useLoaderData<typeof loader>();
-  const { i18n } = useTranslation();
-  useChangeLanguage(locale);
+  const { locale: loaderLocale } = useLoaderData<typeof loader>();
+  const initialLocale: LocaleCode = isLocaleCode(loaderLocale)
+    ? loaderLocale
+    : fallbackLocale;
+
+  // One instance per app tree — created with the SSR/loader locale so hydration matches.
+  const [i18n] = useState(() => createI18nInstance(initialLocale));
+  const [locale, setLocaleState] = useState<LocaleCode>(initialLocale);
+
+  useEffect(() => {
+    setLocaleState(initialLocale);
+    if (i18n.language !== initialLocale) {
+      void i18n.changeLanguage(initialLocale);
+    }
+  }, [initialLocale, i18n]);
+
+  const onLocaleChange = useCallback(
+    (next: LocaleCode) => {
+      void i18n.changeLanguage(next);
+      setLocaleState(next);
+    },
+    [i18n]
+  );
+
+  const dir = getLocaleDir(locale);
 
   return (
-    <html lang={locale} dir={i18n.dir()} suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,7 +122,11 @@ export default function App() {
         />
       </head>
       <body>
-        <Outlet />
+        <I18nextProvider i18n={i18n}>
+          <LocaleProvider locale={locale} onLocaleChange={onLocaleChange}>
+            <Outlet />
+          </LocaleProvider>
+        </I18nextProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -106,12 +138,25 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const is404 = isRouteErrorResponse(error) && error.status === 404;
 
+  const [i18n] = useState(() => {
+    const htmlLang =
+      typeof document !== "undefined" ? document.documentElement.lang : "";
+    const locale = isLocaleCode(htmlLang) ? htmlLang : fallbackLocale;
+    return createI18nInstance(locale);
+  });
+
+  const locale = isLocaleCode(i18n.language) ? i18n.language : fallbackLocale;
+  const dir = getLocaleDir(locale);
+  const t = i18n.getFixedT(locale);
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{is404 ? "404 · clay.codes" : "Error · clay.codes"}</title>
+        <title>
+          {is404 ? t("meta.notFoundTitle") : t("meta.errorTitle")}
+        </title>
         <Meta />
         <Links />
         <script
@@ -119,22 +164,31 @@ export function ErrorBoundary() {
         />
       </head>
       <body>
-        <main className="error-page">
-          <p className="eyebrow" style={{ justifyContent: "center" }}>
-            clay.codes
-          </p>
-          <h1>{is404 ? "404" : "Oops"}</h1>
-          <p>
-            {is404
-              ? "That path isn't a command yet. Try the homepage prompt instead."
-              : "Something went wrong loading this page."}
-          </p>
-          <Link className="btn" to="/">
-            ← back home
-          </Link>
-        </main>
+        <I18nextProvider i18n={i18n}>
+          <ErrorBoundaryBody is404={is404} />
+        </I18nextProvider>
         <Scripts />
       </body>
     </html>
   );
 }
+
+function ErrorBoundaryBody({ is404 }: { is404: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <main className="error-page">
+      <p className="eyebrow" style={{ justifyContent: "center" }}>
+        {t("error.brand")}
+      </p>
+      <h1>{is404 ? t("error.notFoundHeading") : t("error.oopsHeading")}</h1>
+      <p>{is404 ? t("error.notFoundBody") : t("error.genericBody")}</p>
+      <Link className="btn" to="/">
+        {t("error.backHome")}
+      </Link>
+    </main>
+  );
+}
+
+// Keep a default instance warm for tooling / non-provider contexts.
+ensureI18n(fallbackLocale);

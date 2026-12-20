@@ -17,6 +17,12 @@ import {
   type Theme,
 } from "~/shared/utils/theme";
 import { useTranslation } from "react-i18next";
+import {
+  getLocaleMeta,
+  isLocaleCode,
+  supportedLocales,
+} from "~/i18n/config";
+import { useLocale } from "~/i18n/LocaleContext";
 
 const detectMatchingCommandFound = (
   matchingCommands: string[],
@@ -50,6 +56,7 @@ const scrollToCommandPrompt = (
 
 function useCliState() {
   const { t } = useTranslation("common");
+  const { locale, setLocale } = useLocale();
   const navigate = useNavigate();
 
   const commandPromptRef = useRef<HTMLInputElement>(null);
@@ -152,10 +159,44 @@ function useCliState() {
       // Open-site shortcuts (including unlisted asdf)
       if (cmd in goSiteToCommands) {
         const site = goSiteToCommands[cmd];
+        // Stable English prefix — HistoryOutput localizes the visible label.
         output = `Opening site: ${site}`;
         setCommandOutput(output);
         setCommandError("");
         if (openSite) delayOpenSite(site);
+      } else if (cmd === tc.lang.command || cmd.startsWith(`${tc.lang.command} `)) {
+        const arg = cmd === tc.lang.command ? "" : cmd.slice(tc.lang.command.length).trim();
+        if (!arg) {
+          const lines = [
+            t("lang.listHeader"),
+            ...supportedLocales.map((code) => {
+              const meta = getLocaleMeta(code);
+              return t("lang.line", {
+                code,
+                nativeName: meta.nativeName,
+              });
+            }),
+            "",
+            t("lang.current", {
+              code: locale,
+              nativeName: getLocaleMeta(locale).nativeName,
+            }),
+            t("lang.usage"),
+          ];
+          output = lines.join("<br />");
+        } else if (isLocaleCode(arg)) {
+          setLocale(arg);
+          const meta = getLocaleMeta(arg);
+          output = t("lang.switched", {
+            code: arg,
+            nativeName: meta.nativeName,
+          });
+        } else {
+          error = t("lang.unknown", { code: arg });
+          output = "";
+        }
+        setCommandOutput(output);
+        setCommandError(error);
       } else {
         switch (cmd) {
           case tc.history.command: {
@@ -207,12 +248,12 @@ function useCliState() {
             if (isFullscreenTerminal) {
               setIsFullscreenTerminal(false);
               document.body.classList.remove("is-terminal");
-              output = "Exited terminal mode.";
+              output = t("terminal.exitedTerminal");
             } else if (isFullscreen) {
               exitFullscreenUi();
-              output = "Exited fullscreen.";
+              output = t("terminal.exitedFullscreen");
             } else {
-              output = "Nothing to exit. Type 'help' for commands.";
+              output = t("terminal.nothingToExit");
             }
             setCommandOutput(output);
             setCommandError("");
@@ -236,7 +277,7 @@ function useCliState() {
           case tc.theme.command: {
             const next = theme === "dark" ? "light" : "dark";
             setTheme(next);
-            output = `Theme: ${next}`;
+            output = t("terminal.themeSwitched", { theme: next });
             setCommandOutput(output);
             setCommandError("");
             break;
@@ -244,7 +285,7 @@ function useCliState() {
 
           case tc.blank.command:
           case "/blank": {
-            output = "If about:blank had a darkmode.";
+            output = t("terminal.blankMessage");
             setCommandOutput(output);
             setCommandError("");
             navigate("/blank");
@@ -260,7 +301,7 @@ function useCliState() {
           }
 
           default: {
-            error = `bash: command not found: ${cmd}`;
+            error = t("terminal.commandNotFound", { command: cmd });
             output = "";
             setCommandError(error);
             setCommandOutput("");
@@ -294,7 +335,9 @@ function useCliState() {
       isFullscreen,
       isFullscreenTerminal,
       isMinimized,
+      locale,
       navigate,
+      setLocale,
       setMinimizedUi,
       setTheme,
       t,

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import useCliState from "~/shared/utils/hooks/use-cli-state";
 import { RmrfFullscreenOutput } from "~/shared/components/RmrfFullscreenOutput";
 import { TopBar } from "~/sections/Home/components/TopBar";
@@ -7,6 +8,7 @@ import { TerminalChips } from "~/sections/Home/components/TerminalChips";
 import { TerminalWindow } from "~/sections/Home/components/TerminalWindow";
 
 function App() {
+  const { t } = useTranslation();
   const {
     commandPromptRef,
     command,
@@ -41,7 +43,7 @@ function App() {
   return (
     <>
       <a className="skip-link" href="#command-prompt">
-        Skip to command prompt
+        {t("a11y.skipToPrompt")}
       </a>
 
       <TopBar theme={theme} onToggleTheme={toggleTheme} />
@@ -49,19 +51,19 @@ function App() {
       <main className="desk">
         <section className="hello">
           <div className="hello-top">
-            <p className="eyebrow">clay.codes · personal homepage</p>
+            <p className="eyebrow">{t("home.eyebrow")}</p>
             <h1>
-              Hi, I&apos;m <em>Clay</em>.
+              <Trans
+                i18nKey="home.heading"
+                components={{ em: <em /> }}
+              />
             </h1>
-            <p className="bio">
-              Slowly building an online web computer about myself and interests,
-              I guess. 🤷‍♂️
-            </p>
+            <p className="bio">{t("home.bio")}</p>
           </div>
 
           <h2 className="sec-h">
-            <span>Shortcuts</span>
-            <span>type a name, or pick a card</span>
+            <span>{t("home.shortcutsHeading")}</span>
+            <span>{t("home.shortcutsHint")}</span>
           </h2>
           <ShortcutCards onRun={runCommand} />
           <TerminalChips onFill={fillCommand} />
@@ -99,7 +101,10 @@ function App() {
 
       <footer className="foot">
         <span>
-          <kbd>/</kbd> focuses the prompt · <kbd>Esc</kbd> resets
+          <Trans
+            i18nKey="footer.focusHint"
+            components={{ kbd: <kbd /> }}
+          />
         </span>
         <span>
           <a
@@ -107,7 +112,7 @@ function App() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            site code
+            {t("footer.siteCode")}
           </a>
         </span>
       </footer>
@@ -115,13 +120,13 @@ function App() {
       <button
         type="button"
         className="pill"
-        aria-label="Restore terminal"
+        aria-label={t("a11y.restoreTerminal")}
         onClick={() => {
           setMinimizedUi(false);
           commandPromptRef.current?.focus({ preventScroll: true });
         }}
       >
-        <span className="tp">$&gt;</span> terminal · restore
+        <span className="tp">$&gt;</span> {t("pill.restore")}
       </button>
 
       {isRmrfActive && (

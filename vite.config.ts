@@ -13,7 +13,4 @@ export default defineConfig({
   },
   // Do not force-bundle @remix-run/node (CJS) via ssr.noExternal — that breaks
   // Vite SSR with "exports is not defined". Let Node resolve Remix packages.
-  ssr: {
-    noExternal: ["remix-i18next"],
-  },
 });

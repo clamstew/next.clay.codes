@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Command } from "~/types";
 
 interface CommandSuggestionsProps {
@@ -20,6 +21,7 @@ export const CommandSuggestions = ({
   exactMatch,
   showFullListWhenEmpty = false,
 }: CommandSuggestionsProps) => {
+  const { t } = useTranslation();
   const trimmed = command.trim();
 
   // Critic polish: no 16-row dump on home initial load — only typeahead while typing,
@@ -36,17 +38,17 @@ export const CommandSuggestions = ({
       {!showNone && (
         <h2>
           {trimmed
-            ? "Matching commands:"
+            ? t("suggestions.matching")
             : showFullListWhenEmpty
-              ? "Commands to try:"
-              : "Matching commands:"}
+              ? t("suggestions.toTry")
+              : t("suggestions.matching")}
         </h2>
       )}
       {showNone && (
         <div className="none">
-          No matching commands.{" "}
+          {t("suggestions.none")}{" "}
           <button type="button" onClick={tryAgain}>
-            Try again.
+            {t("suggestions.tryAgain")}
           </button>
         </div>
       )}
@@ -71,17 +73,17 @@ export const CommandSuggestions = ({
       )}
       {exactMatch && (
         <div className="enter">
-          Press{" "}
+          {t("suggestions.pressEnter")}{" "}
           <button
             type="button"
             className="enter-key"
             onClick={() => onRun(command)}
           >
-            Enter
+            {t("suggestions.enter")}
           </button>{" "}
-          or{" "}
+          {t("suggestions.or")}{" "}
           <button type="button" onClick={tryAgain}>
-            Try again.
+            {t("suggestions.tryAgain")}
           </button>
         </div>
       )}

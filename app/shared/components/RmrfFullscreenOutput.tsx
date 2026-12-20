@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 interface RmrfFullscreenOutputProps {
   onRecover: () => void;
 }
@@ -5,15 +7,21 @@ interface RmrfFullscreenOutputProps {
 export const RmrfFullscreenOutput = ({
   onRecover,
 }: RmrfFullscreenOutputProps) => {
+  const { t } = useTranslation();
+
   return (
-    <div className="trmrf" role="alertdialog" aria-label="Command joke overlay">
-      <div>💥 Oops! 🤐</div>
+    <div
+      className="trmrf"
+      role="alertdialog"
+      aria-label={t("a11y.rmrfOverlay")}
+    >
+      <div>{t("rmrf.oops")}</div>
       <p className="recover">
-        Press <kbd>Esc</kbd> or{" "}
+        {t("rmrf.recoverBefore")} <kbd>Esc</kbd> {t("rmrf.recoverOr")}{" "}
         <button type="button" className="tcmd" onClick={onRecover}>
-          restore
+          {t("rmrf.restore")}
         </button>{" "}
-        to recover
+        {t("rmrf.recoverAfter")}
       </p>
     </div>
   );
