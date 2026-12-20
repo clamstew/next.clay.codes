@@ -1,70 +1,90 @@
-import { CommandExample } from "./CommandExample";
-import { allCommands } from "../../../components/constants";
-import cn from "classnames";
+import type { Command } from "~/types";
 
 interface CommandSuggestionsProps {
-  matchingCommands: string[];
+  matchingCommands: Command[];
   command: string;
   tryAgain: () => void;
-  setCommand: (cmd: string) => void;
-  commandPromptRef: React.RefObject<HTMLInputElement>;
+  onFill: (cmd: string) => void;
+  onRun: (cmd: string) => void;
+  exactMatch: boolean;
+  /** When true (fullscreen/terminal), show the full list even with empty input. */
+  showFullListWhenEmpty?: boolean;
 }
 
 export const CommandSuggestions = ({
   matchingCommands,
   command,
   tryAgain,
-  setCommand,
-  commandPromptRef,
-}: CommandSuggestionsProps) => (
-  <div
-    className={cn(
-      "text-white border border-[#F92672] box-border rounded-[10px] text-left p-[15px] text-[16px] w-[100%] [@media(min-width:530px)]:w-[530px] max-w-[100%] [@media(max-width:600px)]:absolute [@media(max-width:600px)]:bottom-0 [@media(max-width:600px)]:left-0 [@media(max-width:600px)]:right-0"
-    )}
-  >
-    {(matchingCommands.length > 0 || command === "") && (
-      <h2 className="font-bold text-[#FD971F]">Commands to try:</h2>
-    )}
-    {command !== "" && matchingCommands.length === 0 && (
-      <div>
-        No matching commands.{" "}
-        <button onClick={tryAgain} className="text-[#61dafb]">
-          Try again.
-        </button>
-      </div>
-    )}
-    <div className="columns-1 [@media(min-width:400px)]:columns-2 mt-[10px] hidden [@media(min-width:60px)]:block">
-      <ul className="m-0">
-        {command === "" &&
-          allCommands
-            .filter((cmd) => cmd.status !== "unlisted")
-            .map((cmd) => (
-              <CommandExample
-                key={cmd.command}
-                cmd={cmd}
-                setCommand={setCommand}
-                commandPromptRef={commandPromptRef}
-              />
-            ))}
-        {command !== "" &&
-          matchingCommands
-            .filter(
-              (cmd) =>
-                allCommands.find((c) => c.command === cmd)?.status !==
-                "unlisted"
-            )
-            .map((cmd) => (
-              <CommandExample
-                key={cmd}
-                cmd={allCommands.find((c) => c.command === cmd)!}
-                setCommand={setCommand}
-                commandPromptRef={commandPromptRef}
-              />
-            ))}
-      </ul>
+  onFill,
+  onRun,
+  exactMatch,
+  showFullListWhenEmpty = false,
+}: CommandSuggestionsProps) => {
+  const trimmed = command.trim();
+
+  // Critic polish: no 16-row dump on home initial load — only typeahead while typing,
+  // or the full list when cards are hidden (fullscreen / terminal mode).
+  if (!trimmed && !showFullListWhenEmpty) {
+    return null;
+  }
+
+  const hasMatches = matchingCommands.length > 0;
+  const showNone = trimmed.length > 0 && !hasMatches;
+
+  return (
+    <div className="sugg" data-suggestions>
+      {!showNone && (
+        <h2>
+          {trimmed
+            ? "Matching commands:"
+            : showFullListWhenEmpty
+              ? "Commands to try:"
+              : "Matching commands:"}
+        </h2>
+      )}
+      {showNone && (
+        <div className="none">
+          No matching commands.{" "}
+          <button type="button" onClick={tryAgain}>
+            Try again.
+          </button>
+        </div>
+      )}
+      {hasMatches && (
+        <ul>
+          {matchingCommands.map((cmd) => (
+            <li key={cmd.command}>
+              <button
+                type="button"
+                className="tcmd"
+                onClick={() => onFill(cmd.command)}
+                title={cmd.description}
+              >
+                <span className="temoji" aria-hidden="true">
+                  {cmd.emoji || "▻"}
+                </span>
+                <span>{cmd.command}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {exactMatch && (
+        <div className="enter">
+          Press{" "}
+          <button
+            type="button"
+            className="enter-key"
+            onClick={() => onRun(command)}
+          >
+            Enter
+          </button>{" "}
+          or{" "}
+          <button type="button" onClick={tryAgain}>
+            Try again.
+          </button>
+        </div>
+      )}
     </div>
-    <div className="block [@media(min-width:60px)]:hidden text-center text-2xl">
-      😖
-    </div>
-  </div>
-);
+  );
+};

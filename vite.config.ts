@@ -11,17 +11,9 @@ export default defineConfig({
       "~": resolve(__dirname, "./app"),
     },
   },
-  // build: {
-  //   ssr: true,
-  //   rollupOptions: {
-  //     external: ["fs", "path", "crypto"],
-  //   },
-  // },
+  // Do not force-bundle @remix-run/node (CJS) via ssr.noExternal — that breaks
+  // Vite SSR with "exports is not defined". Let Node resolve Remix packages.
   ssr: {
-    noExternal: [
-      "@remix-run/node",
-      "remix-i18next",
-      "@remix-run/server-runtime",
-    ],
+    noExternal: ["remix-i18next"],
   },
 });

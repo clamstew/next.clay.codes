@@ -1,8 +1,9 @@
 import type { MetaFunction } from "@netlify/remix-runtime";
 import App from "../components/App";
+
 export const meta: MetaFunction = () => {
   return [
-    { title: "clay.codes" },
+    { title: "Clay Stewart · clay.codes" },
     {
       name: "description",
       content:

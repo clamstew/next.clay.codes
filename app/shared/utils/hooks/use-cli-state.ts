@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "@remix-run/react";
 import { allCommands, goSiteToCommands } from "~/components/constants";
 import { terminalCommands } from "~/db/commands/terminal-commands";
 import type { CommandHistoryItem } from "~/types";
 import { EventKeyName, SpecialCommandOutputTokens } from "~/types";
-import { updateCommandPromptValue } from "~/components/App";
-import { getMatchingCommands } from "../commands-utils";
-import { delayOpenSite, safeExitFullscreen } from "../browser";
+import { updateCommandPromptValue } from "~/shared/utils/prompt";
+import {
+  getMatchingCommands,
+  normalizeCommandInput,
+} from "~/shared/utils/commands-utils";
+import { delayOpenSite, safeExitFullscreen } from "~/shared/utils/browser";
+import {
+  applyTheme,
+  getPreferredTheme,
+  persistTheme,
+  type Theme,
+} from "~/shared/utils/theme";
 import { useTranslation } from "react-i18next";
 
 const detectMatchingCommandFound = (
   matchingCommands: string[],
   command: string
 ): boolean => {
-  return matchingCommands.length === 1 && matchingCommands[0] === command;
+  const normalized = normalizeCommandInput(command);
+  return matchingCommands.length === 1 && matchingCommands[0] === normalized;
 };
 
 const getNextHistoryIndex = (
@@ -24,20 +35,6 @@ const getNextHistoryIndex = (
     : historyIndex;
 };
 
-const devOutput = (
-  event: KeyboardEvent,
-  commandHistory: CommandHistoryItem[]
-) => {
-  if (process.env.NODE_ENV === "development") {
-    console.warn("what am i typing:", (event.target as HTMLInputElement).value);
-
-    // log command history for debugging
-    console.groupCollapsed("command history");
-    console.table(commandHistory);
-    console.groupEnd();
-  }
-};
-
 const scrollToCommandPrompt = (
   commandPromptRef: React.RefObject<HTMLInputElement>,
   delay?: number,
@@ -46,12 +43,14 @@ const scrollToCommandPrompt = (
   setTimeout(() => {
     commandPromptRef.current?.scrollIntoView({
       behavior: behavior || "smooth",
+      block: "nearest",
     });
   }, delay || 100);
 };
 
 function useCliState() {
   const { t } = useTranslation("common");
+  const navigate = useNavigate();
 
   const commandPromptRef = useRef<HTMLInputElement>(null);
   const [command, setCommand] = useState("");
@@ -61,129 +60,308 @@ function useCliState() {
     []
   );
   const [isFullscreenTerminal, setIsFullscreenTerminal] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isRmrfActive, setIsRmrfActive] = useState(false);
+  const [theme, setThemeState] = useState<Theme>("light");
   const [historyIndex, setHistoryIndex] = useState(-1);
+  const draftRef = useRef("");
+
+  useEffect(() => {
+    const preferred = getPreferredTheme();
+    setThemeState(preferred);
+    applyTheme(preferred);
+  }, []);
+
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    applyTheme(next);
+    persistTheme(next);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      applyTheme(next);
+      persistTheme(next);
+      return next;
+    });
+  }, []);
+
+  const resetUi = useCallback(() => {
+    setCommand("");
+    setCommandError("");
+    setCommandOutput("");
+    setIsFullscreenTerminal(false);
+    setIsFullscreen(false);
+    setIsMinimized(false);
+    setIsRmrfActive(false);
+    safeExitFullscreen();
+    updateCommandPromptValue(commandPromptRef, "");
+    document.body.classList.remove(
+      "is-fullscreen",
+      "is-terminal",
+      "is-minimized"
+    );
+  }, []);
+
+  const enterFullscreenUi = useCallback((terminalMode: boolean) => {
+    setIsMinimized(false);
+    setIsFullscreen(true);
+    setIsFullscreenTerminal(terminalMode);
+    document.body.classList.add("is-fullscreen");
+    document.body.classList.toggle("is-terminal", terminalMode);
+    document.body.classList.remove("is-minimized");
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }, []);
+
+  const exitFullscreenUi = useCallback(() => {
+    setIsFullscreen(false);
+    setIsFullscreenTerminal(false);
+    document.body.classList.remove("is-fullscreen", "is-terminal");
+    safeExitFullscreen();
+  }, []);
+
+  const setMinimizedUi = useCallback((on: boolean) => {
+    setIsMinimized(on);
+    document.body.classList.toggle("is-minimized", on);
+    if (on) {
+      setIsFullscreen(false);
+      setIsFullscreenTerminal(false);
+      document.body.classList.remove("is-fullscreen", "is-terminal");
+      safeExitFullscreen();
+    }
+  }, []);
 
   const runCommand = useCallback(
-    (command: string) => {
+    (rawCommand: string, opts?: { openSite?: boolean }) => {
+      const cmd = normalizeCommandInput(rawCommand);
       let output = "";
-      const tc = terminalCommands; // for readability in the switch
+      let error = "";
+      const openSite = opts?.openSite !== false;
+      const tc = terminalCommands;
 
-      switch (command) {
-        // Handle open site commands
-        case Object.keys(goSiteToCommands).find((cmd) => cmd === command): {
-          const site =
-            goSiteToCommands[command as keyof typeof goSiteToCommands];
-          output = `Opening site: ${site}`;
-          setCommandOutput(output);
-          delayOpenSite(site);
-          break;
-        }
+      if (isMinimized) {
+        setMinimizedUi(false);
+      }
 
-        // Terminal commands
-        case tc.history.command: {
-          const historyString = `${commandHistory
-            .map((historyItem) => `* ${historyItem.command}`)
-            .join("<br />")}<br />* ${command}`;
-          setCommandOutput(historyString);
-          break;
-        }
+      if (!cmd) {
+        return;
+      }
 
-        case tc.fullscreen.command: {
-          document.documentElement.requestFullscreen();
-          setCommandOutput(t("terminal.fullscreen"));
-          break;
-        }
+      // Open-site shortcuts (including unlisted asdf)
+      if (cmd in goSiteToCommands) {
+        const site = goSiteToCommands[cmd];
+        output = `Opening site: ${site}`;
+        setCommandOutput(output);
+        setCommandError("");
+        if (openSite) delayOpenSite(site);
+      } else {
+        switch (cmd) {
+          case tc.history.command: {
+            const lines = [
+              ...commandHistory.map((item) => `* ${item.command}`),
+              `* ${cmd}`,
+            ];
+            output = lines.join("<br />");
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc.minimize.command: {
-          safeExitFullscreen();
-          setCommandOutput(t("terminal.minimize"));
-          break;
-        }
+          case tc.fullscreen.command: {
+            enterFullscreenUi(false);
+            output = t("terminal.fullscreen");
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc.clear.command: {
-          setCommandOutput("");
-          setCommand("");
-          setIsFullscreenTerminal(false);
-          updateCommandPromptValue(commandPromptRef, "");
-          safeExitFullscreen();
-          break;
-        }
+          case tc.minimize.command: {
+            setMinimizedUi(true);
+            output = t("terminal.minimize");
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc.terminal.command: {
-          setCommandOutput(t("terminal.postFullscreenActivated"));
-          setIsFullscreenTerminal(true);
-          document.documentElement.requestFullscreen();
-          break;
-        }
+          case tc.clear.command: {
+            output = "";
+            setCommandOutput("");
+            setCommandError("");
+            setCommand("");
+            exitFullscreenUi();
+            updateCommandPromptValue(commandPromptRef, "");
+            break;
+          }
 
-        case tc.exit.command: {
-          setIsFullscreenTerminal(false);
-          break;
-        }
+          case tc.terminal.command: {
+            enterFullscreenUi(true);
+            output = t("terminal.postFullscreenActivated");
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc.compgen.command: {
-          setCommandOutput(SpecialCommandOutputTokens.ShowCommandList);
-          break;
-        }
+          case tc.exit.command: {
+            if (isFullscreenTerminal) {
+              setIsFullscreenTerminal(false);
+              document.body.classList.remove("is-terminal");
+              output = "Exited terminal mode.";
+            } else if (isFullscreen) {
+              exitFullscreenUi();
+              output = "Exited fullscreen.";
+            } else {
+              output = "Nothing to exit. Type 'help' for commands.";
+            }
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc.help.command: {
-          setCommandOutput(SpecialCommandOutputTokens.ShowHelpList);
-          break;
-        }
+          case tc.compgen.command: {
+            output = SpecialCommandOutputTokens.ShowCommandList;
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        case tc["rm -rf"].command: {
-          setCommandOutput("💥");
-          break;
-        }
+          case tc.help.command: {
+            output = SpecialCommandOutputTokens.ShowHelpList;
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
 
-        default: {
-          output = `bash: command not found: ${command}`;
-          setCommandError(output);
+          case tc.theme.command: {
+            const next = theme === "dark" ? "light" : "dark";
+            setTheme(next);
+            output = `Theme: ${next}`;
+            setCommandOutput(output);
+            setCommandError("");
+            break;
+          }
+
+          case tc.blank.command:
+          case "/blank": {
+            output = "If about:blank had a darkmode.";
+            setCommandOutput(output);
+            setCommandError("");
+            navigate("/blank");
+            break;
+          }
+
+          case tc["rm -rf"].command: {
+            output = "💥";
+            setCommandOutput(output);
+            setCommandError("");
+            setIsRmrfActive(true);
+            break;
+          }
+
+          default: {
+            error = `bash: command not found: ${cmd}`;
+            output = "";
+            setCommandError(error);
+            setCommandOutput("");
+          }
         }
       }
 
-      // add command to command history
-      setCommandHistory([
-        ...commandHistory,
+      setCommandHistory((prev) => [
+        ...prev,
         {
-          command,
+          command: cmd,
           output,
-          error: commandError,
+          error,
           timestamp: Date.now(),
           isFullscreenTerminal,
           historyIndex,
-          rawCommand: allCommands.find((cmd) => cmd.command === command),
+          rawCommand: allCommands.find((item) => item.command === cmd),
         },
       ]);
 
-      // clear prompt line
       setCommand("");
-      // reset history index (arrow up/down)
       setHistoryIndex(-1);
       updateCommandPromptValue(commandPromptRef, "");
       scrollToCommandPrompt(commandPromptRef);
     },
-    [commandHistory, commandError, isFullscreenTerminal, historyIndex, t]
+    [
+      commandHistory,
+      enterFullscreenUi,
+      exitFullscreenUi,
+      historyIndex,
+      isFullscreen,
+      isFullscreenTerminal,
+      isMinimized,
+      navigate,
+      setMinimizedUi,
+      setTheme,
+      t,
+      theme,
+    ]
+  );
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && isFullscreen && !isFullscreenTerminal) {
+        setIsFullscreen(false);
+        document.body.classList.remove("is-fullscreen");
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [isFullscreen, isFullscreenTerminal]);
+
+  useEffect(() => {
+    const focusPrompt = () => {
+      if (isMinimized) setMinimizedUi(false);
+      commandPromptRef.current?.focus({ preventScroll: true });
+    };
+
+    const globalKeyDown = (event: KeyboardEvent) => {
+      if (isRmrfActive && event.key === "Escape") {
+        event.preventDefault();
+        setIsRmrfActive(false);
+        setCommandOutput("");
+        return;
+      }
+
+      if (
+        (event.key === "/" ||
+          ((event.key === "k" || event.key === "K") &&
+            (event.metaKey || event.ctrlKey))) &&
+        document.activeElement !== commandPromptRef.current
+      ) {
+        const tag = (document.activeElement as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        event.preventDefault();
+        focusPrompt();
+      }
+    };
+
+    document.addEventListener("keydown", globalKeyDown);
+    return () => document.removeEventListener("keydown", globalKeyDown);
+  }, [isMinimized, isRmrfActive, setMinimizedUi]);
+
+  const commandsThatMatchPartialCommand = getMatchingCommands(
+    command,
+    allCommands.filter((cmd) => cmd.status !== "unlisted")
   );
 
   useEffect(() => {
     const currentCommandPromptRef = commandPromptRef.current;
     if (!currentCommandPromptRef) return;
 
-    currentCommandPromptRef.focus();
-
-    const runCommandAlias = runCommand;
-
-    const keyUpEventListener = (event: KeyboardEvent) => {
-      devOutput(event, commandHistory);
-      // TODO: will run command highlighting here
-    };
-
     const keyDownEventListener = (event: KeyboardEvent) => {
       switch (event.key as EventKeyName) {
         case EventKeyName.ArrowUp: {
           event.preventDefault();
           if (commandHistory.length > 0) {
+            if (historyIndex === -1) {
+              draftRef.current = command;
+            }
             const newIndex = getNextHistoryIndex(historyIndex, commandHistory);
             setHistoryIndex(newIndex);
             const historicCommand =
@@ -202,7 +380,7 @@ function useCliState() {
             setHistoryIndex(newIndex);
             const historicCommand =
               newIndex === -1
-                ? ""
+                ? draftRef.current
                 : commandHistory[commandHistory.length - 1 - newIndex]
                     ?.command || "";
             setCommand(historicCommand);
@@ -214,12 +392,7 @@ function useCliState() {
         case EventKeyName.Escape: {
           if (!event.shiftKey) {
             event.preventDefault();
-            setCommand("");
-            setCommandError("");
-            setCommandOutput("");
-            setIsFullscreenTerminal(false);
-            safeExitFullscreen();
-            updateCommandPromptValue(commandPromptRef, "");
+            resetUi();
           }
           break;
         }
@@ -227,58 +400,81 @@ function useCliState() {
         case EventKeyName.Enter: {
           if (!event.shiftKey) {
             event.preventDefault();
-            runCommandAlias(command.toLowerCase());
+            runCommand(command);
           }
           break;
         }
 
         case EventKeyName.Tab: {
+          event.preventDefault();
           if (commandsThatMatchPartialCommand.length === 1) {
-            event.preventDefault();
             const matchedCommand = commandsThatMatchPartialCommand[0];
             setCommand(matchedCommand.command);
             updateCommandPromptValue(commandPromptRef, matchedCommand.command);
+          } else if (commandsThatMatchPartialCommand.length > 1) {
+            const names = commandsThatMatchPartialCommand.map((c) => c.command);
+            let prefix = names[0];
+            for (const name of names.slice(1)) {
+              while (!name.startsWith(prefix) && prefix.length > 0) {
+                prefix = prefix.slice(0, -1);
+              }
+            }
+            if (prefix.length > normalizeCommandInput(command).length) {
+              setCommand(prefix);
+              updateCommandPromptValue(commandPromptRef, prefix);
+            }
           }
           break;
         }
 
         default: {
           setCommandError("");
-          setCommandOutput("");
+          if (
+            commandOutput !== SpecialCommandOutputTokens.ShowCommandList &&
+            commandOutput !== SpecialCommandOutputTokens.ShowHelpList
+          ) {
+            setCommandOutput("");
+          }
         }
       }
     };
 
-    // Add event listener
-    currentCommandPromptRef.addEventListener("keyup", keyUpEventListener);
     currentCommandPromptRef.addEventListener("keydown", keyDownEventListener);
 
     return () => {
-      currentCommandPromptRef.removeEventListener("keyup", keyUpEventListener);
       currentCommandPromptRef.removeEventListener(
         "keydown",
         keyDownEventListener
       );
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [command, commandHistory, historyIndex, runCommand]);
-
-  const commandsThatMatchPartialCommand = getMatchingCommands(
-    command, // Pass command wrapped in object to match Command type
-    allCommands
-  );
+  }, [
+    command,
+    commandHistory,
+    historyIndex,
+    runCommand,
+    resetUi,
+    commandOutput,
+    commandsThatMatchPartialCommand,
+  ]);
 
   const tryAgain = () => {
     setCommand("");
     setCommandError("");
     setCommandOutput("");
     updateCommandPromptValue(commandPromptRef, "");
+    commandPromptRef.current?.focus({ preventScroll: true });
   };
 
   const matchingCommandTyped = detectMatchingCommandFound(
     commandsThatMatchPartialCommand.map((cmd) => cmd.command),
     command
   );
+
+  const fillCommand = (value: string) => {
+    setCommand(value);
+    updateCommandPromptValue(commandPromptRef, value);
+    commandPromptRef.current?.focus({ preventScroll: true });
+  };
 
   return {
     commandPromptRef,
@@ -290,11 +486,23 @@ function useCliState() {
     commandHistory,
     isFullscreenTerminal,
     setIsFullscreenTerminal,
+    isFullscreen,
+    isMinimized,
+    setMinimizedUi,
+    isRmrfActive,
+    setIsRmrfActive,
+    theme,
+    setTheme,
+    toggleTheme,
     historyIndex,
     runCommand,
     tryAgain,
     matchingCommandTyped,
     commandsThatMatchPartialCommand,
+    fillCommand,
+    resetUi,
+    enterFullscreenUi,
+    exitFullscreenUi,
   };
 }
 

@@ -1,27 +1,10 @@
-import { useCallback } from "react";
-import { allCommands } from "./constants";
-import { terminalCommands } from "~/db/commands/terminal-commands";
-import { CommandInput } from "../sections/Home/components/CommandInput";
-import { CommandSuggestions } from "../sections/Home/components/CommandSuggestions";
-import { CommandOutput } from "../sections/Home/components/CommandOutput";
-import { MatchedCommandOutput } from "../sections/Home/components/MatchedCommandOutput";
-import { Title } from "../sections/Home/components/Title";
-import { Frame } from "~/sections/Home/components/Frame";
-import { FullscreenTerminal } from "../sections/Terminal/components/FullscreenTerminal";
-import { CommandList } from "../sections/Terminal/components/CommandList";
-import { HelpList } from "../sections/Terminal/components/HelpList";
-import { SpecialCommandOutputTokens } from "../types";
+import { useEffect } from "react";
 import useCliState from "~/shared/utils/hooks/use-cli-state";
 import { RmrfFullscreenOutput } from "~/shared/components/RmrfFullscreenOutput";
-
-export const updateCommandPromptValue = (
-  commandPromptRef: React.RefObject<HTMLInputElement>,
-  value: string
-) => {
-  if (commandPromptRef.current) {
-    commandPromptRef.current.value = value;
-  }
-};
+import { TopBar } from "~/sections/Home/components/TopBar";
+import { ShortcutCards } from "~/sections/Home/components/ShortcutCards";
+import { TerminalChips } from "~/sections/Home/components/TerminalChips";
+import { TerminalWindow } from "~/sections/Home/components/TerminalWindow";
 
 function App() {
   const {
@@ -29,111 +12,126 @@ function App() {
     command,
     commandError,
     commandOutput,
-    setCommandOutput,
     commandHistory,
     isFullscreenTerminal,
-    setIsFullscreenTerminal,
+    isFullscreen,
+    isMinimized,
+    isRmrfActive,
+    setIsRmrfActive,
+    theme,
+    toggleTheme,
     runCommand,
     tryAgain,
     matchingCommandTyped,
     setCommand,
     commandsThatMatchPartialCommand,
+    fillCommand,
+    setMinimizedUi,
+    enterFullscreenUi,
+    exitFullscreenUi,
   } = useCliState();
 
-  const handleCommandClick = useCallback(
-    (cmd: string) => {
-      if (commandPromptRef.current) {
-        updateCommandPromptValue(commandPromptRef, cmd);
-        setCommand(cmd);
-        commandPromptRef.current.focus();
-      }
-    },
-    [commandPromptRef, setCommand]
-  );
-
-  // TODO: remove this and set state in runCommand
-  if (command === "rm -rf") {
-    return <RmrfFullscreenOutput />;
-  }
-
-  console.log("commandOutput", commandOutput);
-  console.log("commandError", commandError);
-
-  if (isFullscreenTerminal) {
-    return (
-      <FullscreenTerminal
-        commandHistory={commandHistory}
-        commandPromptRef={commandPromptRef}
-        setCommand={setCommand}
-        commandError={commandError}
-        commandOutput={commandOutput}
-        terminalCommands={terminalCommands}
-        setIsFullscreenTerminal={setIsFullscreenTerminal}
-        setCommandOutput={setCommandOutput}
-      />
-    );
-  }
-
-  const hideCommandSuggestions =
-    commandOutput === SpecialCommandOutputTokens.ShowCommandList ||
-    commandOutput === SpecialCommandOutputTokens.ShowHelpList ||
-    matchingCommandTyped ||
-    commandError;
+  useEffect(() => {
+    // Prefer keyboard users / fine pointers getting an immediate prompt focus.
+    if (window.matchMedia("(pointer: fine)").matches) {
+      commandPromptRef.current?.focus({ preventScroll: true });
+    }
+  }, [commandPromptRef]);
 
   return (
-    <Frame>
-      {isFullscreenTerminal && <div>Fullscreen mode activated.</div>}
-      <Title
-        isFullscreenTerminal={isFullscreenTerminal}
-        onTitleClick={() => {
-          // if (isFullscreenTerminal) {
-          //   setCommandOutput("");
-          // }
-          setIsFullscreenTerminal(!isFullscreenTerminal);
-        }}
-      />
+    <>
+      <a className="skip-link" href="#command-prompt">
+        Skip to command prompt
+      </a>
 
-      <CommandInput
-        commandPromptRef={commandPromptRef}
-        setCommand={setCommand}
-        isFullscreenTerminal={false}
-      />
+      <TopBar theme={theme} onToggleTheme={toggleTheme} />
 
-      {/* specialized or fallback to general output */}
-      {commandOutput === SpecialCommandOutputTokens.ShowCommandList ? (
-        <CommandList
-          commands={allCommands}
-          onCommandClick={handleCommandClick}
-        />
-      ) : commandOutput === SpecialCommandOutputTokens.ShowHelpList ? (
-        <HelpList
-          commands={terminalCommands}
-          onCommandClick={handleCommandClick}
-        />
-      ) : (
-        <CommandOutput error={commandError} output={commandOutput} />
-      )}
+      <main className="desk">
+        <section className="hello">
+          <div className="hello-top">
+            <p className="eyebrow">clay.codes · personal homepage</p>
+            <h1>
+              Hi, I&apos;m <em>Clay</em>.
+            </h1>
+            <p className="bio">
+              Slowly building an online web computer about myself and interests,
+              I guess. 🤷‍♂️
+            </p>
+          </div>
 
-      {!matchingCommandTyped && !hideCommandSuggestions && (
-        <CommandSuggestions
-          matchingCommands={commandsThatMatchPartialCommand.map(
-            (cmd) => cmd.command
-          )}
-          command={command}
-          tryAgain={tryAgain}
-          setCommand={setCommand}
+          <h2 className="sec-h">
+            <span>Shortcuts</span>
+            <span>type a name, or pick a card</span>
+          </h2>
+          <ShortcutCards onRun={runCommand} />
+          <TerminalChips onFill={fillCommand} />
+        </section>
+
+        <TerminalWindow
           commandPromptRef={commandPromptRef}
-        />
-      )}
-
-      {matchingCommandTyped && (
-        <MatchedCommandOutput
           command={command}
-          runCommand={runCommand}
+          setCommand={setCommand}
+          commandError={commandError}
+          commandOutput={commandOutput}
+          commandHistory={commandHistory}
+          matchingCommands={commandsThatMatchPartialCommand}
+          matchingCommandTyped={matchingCommandTyped}
           tryAgain={tryAgain}
+          fillCommand={fillCommand}
+          runCommand={runCommand}
+          isFullscreen={isFullscreen}
+          isTerminalMode={isFullscreenTerminal}
+          isMinimized={isMinimized}
+          onMinimize={() => setMinimizedUi(true)}
+          onRestore={() => {
+            setMinimizedUi(false);
+            commandPromptRef.current?.focus({ preventScroll: true });
+          }}
+          onToggleFullscreen={() => {
+            if (isFullscreen || isFullscreenTerminal) {
+              exitFullscreenUi();
+            } else {
+              enterFullscreenUi(false);
+            }
+          }}
+        />
+      </main>
+
+      <footer className="foot">
+        <span>
+          <kbd>/</kbd> focuses the prompt · <kbd>Esc</kbd> resets
+        </span>
+        <span>
+          <a
+            href="https://github.com/clamstew/next.clay.codes"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            site code
+          </a>
+        </span>
+      </footer>
+
+      <button
+        type="button"
+        className="pill"
+        aria-label="Restore terminal"
+        onClick={() => {
+          setMinimizedUi(false);
+          commandPromptRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        <span className="tp">$&gt;</span> terminal · restore
+      </button>
+
+      {isRmrfActive && (
+        <RmrfFullscreenOutput
+          onRecover={() => {
+            setIsRmrfActive(false);
+          }}
         />
       )}
-    </Frame>
+    </>
   );
 }
 

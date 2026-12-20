@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /blank
+
+Sitemap: https://clay.codes/
